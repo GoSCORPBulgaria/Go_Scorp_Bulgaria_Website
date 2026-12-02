@@ -1,0 +1,73 @@
+year: 2026
+title: GoSCORP Bulgaria 2026
+editionNumber: 2
+theme: Health, Humanity, and Resilience through the Lenses of Disaster Medicine and Human Rights
+programDates: "TODO(confirm): the invitation cover says 01-14 September 2026; the detailed schedule says 31 August-13 September 2026."
+cities:
+  - name: Varna
+    dates: "TODO(confirm): source schedule says 31 August-3 September 2026."
+  - name: Plovdiv
+    dates: "TODO(confirm): source schedule says 4-8 September 2026."
+  - name: Sofia
+    dates: "TODO(confirm): source schedule says 9-13 September 2026."
+agenda: "TODO(confirm): daily agenda is image-only in the source; request text from the organizing committee or transcribe it."
+socialProgram:
+  - Wine & Paint
+  - Historical tour of Plovdiv's Old Town
+  - Ravadinovo Castle
+  - Rila Monastery
+  - Traditional Bulgarian cuisine
+  - Bear Sanctuary visit
+  - Galleries and museums
+  - Welcome dinners
+  - Opera under the stars
+  - City nightlife
+fee:
+  amount: 400
+  currency: EUR
+  includes:
+    - Accommodation
+    - Transportation
+    - Welcome package
+    - Workshop and session materials
+    - "TODO(confirm): clarify the source line item 'Boarding (pocket money)'."
+    - Social program (partially)
+livingCosts:
+  - item: Bottle of water (1.5 L)
+    amount: 0.75
+    currency: EUR
+  - item: Bread
+    amount: 0.8
+    currency: EUR
+  - item: Pasta
+    amount: 1.3
+    currency: EUR
+  - item: Chicken fillet (1 kg)
+    amount: 5
+    currency: EUR
+  - item: Meal at an inexpensive restaurant
+    amount: 7.7
+    currency: EUR
+cancellationSchedule:
+  status: "TODO(confirm): confirm these cutoffs for the 2026 edition."
+  windows:
+    - cutoff: 14 July 2026
+      refundPercentage: 100
+    - cutoff: 31 July 2026
+      refundPercentage: 50
+    - cutoff: 15 August 2026
+      refundPercentage: 20
+    - cutoff: After 15 August 2026
+      refundPercentage: 0
+    - cutoff: Organizing committee cancellation before the program starts
+      refundPercentage: 100
+    - cutoff: Organizing committee cancellation due to force majeure
+      refundPercentage: 50
+applicationData:
+  sheetId: ""
+  relayEndpoint: ""
+  accessList:
+    - name: TODO(confirm)
+      email: editor@example.invalid
+      role: TODO(confirm)
+  dataRetentionNote: "TODO(confirm): organizing committee to provide the 2026 data-retention note."

@@ -1,0 +1,49 @@
+year: 2026
+members:
+  - name: Darko Stavrev
+    role: Co-Head of OC
+  - name: "TODO(confirm): Edzhe Ahmed or Edzhe Berkant"
+    role: Co-Head of OC
+  - name: Monica Genkova
+    role: "TODO(confirm): PR coordinator or PR coordinator assistant"
+  - name: Vasilena Tsvetkova
+    role: "TODO(confirm): PR coordinator or PR coordinator assistant"
+  - name: Anastasiya Yordanova
+    role: Sessions coordinator
+  - name: Ema Dobreva
+    role: Logistics coordinator
+  - name: Sophia Doychinova
+    role: Social program coordinator
+  - name: Elizabeth Valentinova
+    role: Local coordinator
+    city: Sofia
+  - name: Marina Milcheva
+    role: Assistant
+    city: Sofia
+  - name: Hristo Hristov
+    role: Assistant
+    city: Sofia
+  - name: Aleksandra Dimitrova
+    role: "TODO(confirm): Varna local coordinator or assistant"
+    city: Varna
+  - name: Nurchin Nazim
+    role: "TODO(confirm): Varna local coordinator or assistant"
+    city: Varna
+  - name: Mihaela Stamenova
+    role: Assistant
+    city: Varna
+  - name: Marina Vladeva
+    role: Assistant
+    city: Varna
+  - name: Suzana Pandzhurova
+    role: "TODO(confirm): Plovdiv local coordinator or assistant"
+    city: Plovdiv
+  - name: Gergana Lambeva
+    role: "TODO(confirm): Plovdiv local coordinator or assistant"
+    city: Plovdiv
+  - name: Iva Ilieva
+    role: Assistant
+    city: Plovdiv
+  - name: Nely Danailova
+    role: Assistant
+    city: Plovdiv
