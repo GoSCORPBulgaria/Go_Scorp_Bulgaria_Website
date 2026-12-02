@@ -1,0 +1,33 @@
+organization:
+  name: GoSCORP Bulgaria
+  description: "TODO(confirm): confirm the recurring organization description and mission with the project owner."
+  instagramUrl: https://www.instagram.com/goscorp_bulgaria/
+  linktreeUrl: https://linktr.ee/goscorpbulgaria
+
+eligibility:
+  status: "TODO(confirm): confirm that these criteria are the standing eligibility policy."
+  criteria:
+    - Medical students currently enrolled in a Medicine program at a recognized institution.
+    - Recent medical graduates who graduated within the last six months.
+    - SCORP-related or human-rights experience is a plus, not mandatory.
+
+visa:
+  status: "TODO(confirm): verify current Bulgaria and Schengen guidance before publishing."
+  summary: Bulgaria is part of the Schengen area; applicants should check official visa requirements.
+  guidanceUrl: https://www.mfa.bg/en/services-travel/consular-services/travel-bulgaria/visa-bulgaria
+
+cancellationPolicy:
+  status: "TODO(confirm): confirm the refund framework is standing policy."
+  refundTerms:
+    - condition: Participant cancellation before the first confirmed cutoff
+      refundPercentage: 100
+    - condition: Participant cancellation within the second confirmed window
+      refundPercentage: 50
+    - condition: Participant cancellation within the third confirmed window
+      refundPercentage: 20
+    - condition: Participant cancellation after the final confirmed cutoff
+      refundPercentage: 0
+    - condition: Organizing committee cancellation before the program starts
+      refundPercentage: 100
+    - condition: Organizing committee cancellation due to force majeure
+      refundPercentage: 50

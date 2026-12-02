@@ -1,0 +1,125 @@
+import { defineCollection } from 'astro:content';
+import { file, glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const evergreen = defineCollection({
+	loader: glob({ base: './src/content/evergreen', pattern: '**/*.yaml' }),
+	schema: z.object({
+		organization: z.object({
+			name: z.string().min(1),
+			description: z.string().min(1),
+			instagramUrl: z.url(),
+			linktreeUrl: z.url(),
+		}),
+		eligibility: z.object({
+			status: z.string().min(1),
+			criteria: z.array(z.string().min(1)).min(1),
+		}),
+		visa: z.object({
+			status: z.string().min(1),
+			summary: z.string().min(1),
+			guidanceUrl: z.url(),
+		}),
+		cancellationPolicy: z.object({
+			status: z.string().min(1),
+			refundTerms: z
+				.array(
+					z.object({
+						condition: z.string().min(1),
+						refundPercentage: z.number().min(0).max(100),
+					}),
+				)
+				.min(1),
+		}),
+	}),
+});
+
+const editions = defineCollection({
+	loader: glob({ base: './src/content/editions', pattern: '**/*.yaml' }),
+	schema: z.object({
+		year: z.number().int(),
+		title: z.string().min(1),
+		editionNumber: z.number().int().positive(),
+		theme: z.string().min(1),
+		programDates: z.string().min(1),
+		cities: z
+			.array(
+				z.object({
+					name: z.string().min(1),
+					dates: z.string().min(1),
+				}),
+			)
+			.min(1),
+		agenda: z.string().min(1),
+		socialProgram: z.array(z.string().min(1)),
+		fee: z.object({
+			amount: z.number().positive(),
+			currency: z.string().length(3),
+			includes: z.array(z.string().min(1)).min(1),
+		}),
+		livingCosts: z.array(
+			z.object({
+				item: z.string().min(1),
+				amount: z.number().nonnegative(),
+				currency: z.string().length(3),
+			}),
+		),
+		cancellationSchedule: z.object({
+			status: z.string().min(1),
+			windows: z.array(
+				z.object({
+					cutoff: z.string().min(1),
+					refundPercentage: z.number().min(0).max(100),
+				}),
+			),
+		}),
+		applicationData: z.object({
+			sheetId: z.string(),
+			relayEndpoint: z.string(),
+			accessList: z.array(
+				z.object({
+					name: z.string().min(1),
+					email: z.email(),
+					role: z.string().min(1),
+				}),
+			),
+			dataRetentionNote: z.string().min(1),
+		}),
+	}),
+});
+
+const team = defineCollection({
+	loader: glob({ base: './src/content/team', pattern: '**/*.yaml' }),
+	schema: z.object({
+		year: z.number().int(),
+		members: z
+			.array(
+				z.object({
+					name: z.string().min(1),
+					role: z.string().min(1),
+					city: z.string().optional(),
+				}),
+			)
+			.min(1),
+	}),
+});
+
+const pastEditions = defineCollection({
+	loader: file('./src/content/past-editions.yaml'),
+	schema: z.object({
+		year: z.number().int(),
+		theme: z.string().min(1),
+		cities: z.array(z.string().min(1)),
+		summary: z.string().min(1),
+		imageAlt: z.string().min(1),
+	}),
+});
+
+const settings = defineCollection({
+	loader: glob({ base: './src/content/settings', pattern: '**/*.yaml' }),
+	schema: z.object({
+		currentEdition: z.string().regex(/^\d{4}$/),
+	}),
+});
+
+export const collections = { evergreen, editions, team, pastEditions, settings };
