@@ -1,0 +1,41 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getCurrentEdition } from '../lib/current-edition';
+
+const { edition } = await getCurrentEdition();
+---
+
+<SiteLayout
+	title="Program"
+	description="Explore the current GoSCORP Bulgaria edition, its host cities, and activities."
+>
+	<header class="page-intro">
+		<h1>{edition.data.title} program</h1>
+		<p>{edition.data.theme}</p>
+		<p>{edition.data.programDates}</p>
+	</header>
+
+	<section aria-labelledby="host-cities">
+		<h2 id="host-cities">Host cities</h2>
+		<div class="card-grid">
+			{edition.data.cities.map((city) => (
+				<article class="card">
+					<h3>{city.name}</h3>
+					<p>{city.dates}</p>
+				</article>
+			))}
+		</div>
+	</section>
+
+	<section aria-labelledby="agenda">
+		<h2 id="agenda">Agenda</h2>
+		<p class="notice">{edition.data.agenda}</p>
+	</section>
+
+	<section aria-labelledby="social-program">
+		<h2 id="social-program">Social program</h2>
+		<ul>
+			{edition.data.socialProgram.map((activity) => <li>{activity}</li>)}
+		</ul>
+	</section>
+</SiteLayout>

@@ -1,0 +1,29 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getCurrentEdition } from '../lib/current-edition';
+
+const { team } = await getCurrentEdition();
+---
+
+<SiteLayout
+	title="Contact"
+	description="Contact the GoSCORP Bulgaria organizing committee and follow the organization."
+>
+	<header class="page-intro">
+		<h1>Contact</h1>
+		<p>Current edition organizing committee contact details.</p>
+	</header>
+
+	<div class="contact-list">
+		{team.data.contacts.map((contact) => (
+			<article class="card">
+				<h2>{contact.name}</h2>
+				<p>{contact.role}</p>
+				<ul>
+					{contact.emails.map((email) => <li><a href={`mailto:${email}`}>{email}</a></li>)}
+				</ul>
+				<p><a href={`tel:${contact.phone.replaceAll(' ', '')}`}>{contact.phone}</a></p>
+			</article>
+		))}
+	</div>
+</SiteLayout>

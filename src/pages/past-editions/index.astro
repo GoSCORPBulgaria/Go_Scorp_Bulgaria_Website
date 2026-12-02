@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+const editions = await getCollection('pastEditions');
+editions.sort((first, second) => second.data.year - first.data.year);
+---
+
+<SiteLayout
+	title="Past Editions"
+	description="Browse past GoSCORP Bulgaria exchange program editions."
+>
+	<header class="page-intro">
+		<h1>Past editions</h1>
+		<p>Explore previous GoSCORP Bulgaria exchange program editions.</p>
+	</header>
+
+	{editions.length === 0 ? (
+		<p class="notice">No past editions have been added yet.</p>
+	) : (
+		<ul>
+			{editions.map((edition) => (
+				<li>
+					<a href={`/past-editions/${edition.data.year}/`}>
+						{edition.data.year}: {edition.data.theme}
+					</a>
+				</li>
+			))}
+		</ul>
+	)}
+</SiteLayout>

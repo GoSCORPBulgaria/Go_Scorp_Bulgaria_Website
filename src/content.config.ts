@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { file, glob } from 'astro/loaders';
+import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const evergreen = defineCollection({
@@ -8,6 +8,8 @@ const evergreen = defineCollection({
 		organization: z.object({
 			name: z.string().min(1),
 			description: z.string().min(1),
+			mission: z.string().min(1),
+			objectives: z.array(z.string().min(1)).min(1),
 			instagramUrl: z.url(),
 			linktreeUrl: z.url(),
 		}),
@@ -20,6 +22,7 @@ const evergreen = defineCollection({
 			summary: z.string().min(1),
 			guidanceUrl: z.url(),
 		}),
+		currencyNote: z.string().min(1),
 		cancellationPolicy: z.object({
 			status: z.string().min(1),
 			refundTerms: z
@@ -50,6 +53,10 @@ const editions = defineCollection({
 				}),
 			)
 			.min(1),
+		logistics: z.object({
+			accommodation: z.string().min(1),
+			transportation: z.string().min(1),
+		}),
 		agenda: z.string().min(1),
 		socialProgram: z.array(z.string().min(1)),
 		fee: z.object({
@@ -101,11 +108,19 @@ const team = defineCollection({
 				}),
 			)
 			.min(1),
+		contacts: z.array(
+			z.object({
+				name: z.string().min(1),
+				role: z.string().min(1),
+				emails: z.array(z.email()).min(1),
+				phone: z.string().min(1),
+			}),
+		),
 	}),
 });
 
 const pastEditions = defineCollection({
-	loader: file('./src/content/past-editions.yaml'),
+	loader: glob({ base: './src/content/past-editions', pattern: '**/*.yaml' }),
 	schema: z.object({
 		year: z.number().int(),
 		theme: z.string().min(1),

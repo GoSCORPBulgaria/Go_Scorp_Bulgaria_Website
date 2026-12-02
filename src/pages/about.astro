@@ -1,0 +1,28 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getEvergreenContent } from '../lib/site-content';
+
+const evergreen = await getEvergreenContent();
+---
+
+<SiteLayout
+	title="About"
+	description="Learn about GoSCORP Bulgaria, its mission, and its recurring objectives."
+>
+	<header class="page-intro">
+		<h1>About GoSCORP Bulgaria</h1>
+		<p>{evergreen.organization.description}</p>
+	</header>
+
+	<section aria-labelledby="mission">
+		<h2 id="mission">Mission</h2>
+		<p>{evergreen.organization.mission}</p>
+	</section>
+
+	<section aria-labelledby="objectives">
+		<h2 id="objectives">Objectives</h2>
+		<ul>
+			{evergreen.organization.objectives.map((objective) => <li>{objective}</li>)}
+		</ul>
+	</section>
+</SiteLayout>

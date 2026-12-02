@@ -1,0 +1,42 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getCurrentEdition } from '../lib/current-edition';
+
+const { team } = await getCurrentEdition();
+const coreMembers = team.data.members.filter((member) => !member.city);
+const localCities = [
+	...new Set(team.data.members.flatMap((member) => (member.city ? [member.city] : []))),
+];
+---
+
+<SiteLayout
+	title="Team"
+	description="Meet the organizing committee for the current GoSCORP Bulgaria edition."
+>
+	<header class="page-intro">
+		<h1>Meet the team</h1>
+		<p>Organizing committee for {team.data.year}</p>
+	</header>
+
+	<section aria-labelledby="core-team">
+		<h2 id="core-team">Core organizing committee</h2>
+		<ul>
+			{coreMembers.map((member) => (
+				<li><strong>{member.name}</strong> — {member.role}</li>
+			))}
+		</ul>
+	</section>
+
+	{localCities.map((city) => (
+		<section aria-labelledby={`team-${city.toLowerCase()}`}>
+			<h2 id={`team-${city.toLowerCase()}`}>{city} local team</h2>
+			<ul>
+				{team.data.members
+					.filter((member) => member.city === city)
+					.map((member) => (
+						<li><strong>{member.name}</strong> — {member.role}</li>
+					))}
+			</ul>
+		</section>
+	))}
+</SiteLayout>

@@ -1,0 +1,54 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getCurrentEdition } from '../lib/current-edition';
+import { getEvergreenContent } from '../lib/site-content';
+
+const [{ edition }, evergreen] = await Promise.all([
+	getCurrentEdition(),
+	getEvergreenContent(),
+]);
+const currency = new Intl.NumberFormat('en', {
+	style: 'currency',
+	currency: edition.data.fee.currency,
+});
+---
+
+<SiteLayout
+	title="Eligibility & Fees"
+	description="Review the eligibility information and current edition fee details."
+>
+	<header class="page-intro">
+		<h1>Eligibility & Fees</h1>
+		<p>Eligibility information and fee details for {edition.data.year}.</p>
+	</header>
+
+	<section aria-labelledby="eligibility">
+		<h2 id="eligibility">Eligibility</h2>
+		<p class="notice">{evergreen.eligibility.status}</p>
+		<ul>
+			{evergreen.eligibility.criteria.map((criterion) => <li>{criterion}</li>)}
+		</ul>
+	</section>
+
+	<section aria-labelledby="fee">
+		<h2 id="fee">Fee</h2>
+		<p><strong>{currency.format(edition.data.fee.amount)}</strong></p>
+		<p>Included in the fee:</p>
+		<ul>
+			{edition.data.fee.includes.map((item) => <li>{item}</li>)}
+		</ul>
+	</section>
+
+	<section aria-labelledby="living-costs">
+		<h2 id="living-costs">Indicative living costs</h2>
+		<p>Source figures for {edition.data.year}; confirm before relying on them.</p>
+		<ul>
+			{edition.data.livingCosts.map((item) => (
+				<li>{item.item}: {new Intl.NumberFormat('en', {
+					style: 'currency',
+					currency: item.currency,
+				}).format(item.amount)}</li>
+			))}
+		</ul>
+	</section>
+</SiteLayout>

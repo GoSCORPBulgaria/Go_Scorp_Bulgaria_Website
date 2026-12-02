@@ -1,0 +1,38 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getCurrentEdition } from '../lib/current-edition';
+import { getEvergreenContent } from '../lib/site-content';
+
+const [{ edition }, evergreen] = await Promise.all([
+	getCurrentEdition(),
+	getEvergreenContent(),
+]);
+const currency = new Intl.NumberFormat('en', {
+	style: 'currency',
+	currency: edition.data.fee.currency,
+});
+---
+
+<SiteLayout
+	title="Apply"
+	description="Review eligibility and fee information for the current GoSCORP Bulgaria edition."
+>
+	<header class="page-intro">
+		<h1>Apply for {edition.data.year}</h1>
+		<p>Review the eligibility and fee details before applying.</p>
+	</header>
+
+	<section aria-labelledby="eligibility-summary">
+		<h2 id="eligibility-summary">Eligibility</h2>
+		<p class="notice">{evergreen.eligibility.status}</p>
+		<ul>
+			{evergreen.eligibility.criteria.map((criterion) => <li>{criterion}</li>)}
+		</ul>
+	</section>
+
+	<section aria-labelledby="fee-summary">
+		<h2 id="fee-summary">Fee</h2>
+		<p>The fee for {edition.data.year} is <strong>{currency.format(edition.data.fee.amount)}</strong>.</p>
+		<p><a href="/eligibility-fees/">View full eligibility and fee details</a></p>
+	</section>
+</SiteLayout>
