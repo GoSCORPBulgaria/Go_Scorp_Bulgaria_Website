@@ -1,0 +1,33 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getCurrentEdition } from '../lib/current-edition';
+import { getEvergreenContent } from '../lib/site-content';
+
+const [{ edition }, evergreen] = await Promise.all([
+	getCurrentEdition(),
+	getEvergreenContent(),
+]);
+---
+
+<SiteLayout
+	title="Home"
+	description="Learn about GoSCORP Bulgaria and explore the current exchange program."
+>
+	<section class="page-intro">
+		<h1>{evergreen.organization.name}</h1>
+		<p>{evergreen.organization.description}</p>
+	</section>
+
+	<section aria-labelledby="current-edition">
+		<h2 id="current-edition">Current edition</h2>
+		<div class="card">
+			<h3>{edition.data.title}</h3>
+			<p>{edition.data.theme}</p>
+			<p>{edition.data.programDates}</p>
+			<ul>
+				{edition.data.cities.map((city) => <li>{city.name}: {city.dates}</li>)}
+			</ul>
+			<a href="/apply/">Explore the application information</a>
+		</div>
+	</section>
+</SiteLayout>

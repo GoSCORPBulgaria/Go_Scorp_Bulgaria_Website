@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+export async function getStaticPaths() {
+	const editions = await getCollection('pastEditions');
+	return editions.map((edition) => ({
+		params: { year: String(edition.data.year) },
+		props: { edition },
+	}));
+}
+
+const { edition } = Astro.props;
+---
+
+<SiteLayout
+	title={`Past Edition ${edition.data.year}`}
+	description={`A recap of the ${edition.data.year} GoSCORP Bulgaria edition.`}
+>
+	<header class="page-intro">
+		<h1>{edition.data.year} edition</h1>
+		<p>{edition.data.theme}</p>
+	</header>
+
+	<section aria-labelledby="cities">
+		<h2 id="cities">Host cities</h2>
+		<ul>
+			{edition.data.cities.map((city) => <li>{city}</li>)}
+		</ul>
+	</section>
+
+	<section aria-labelledby="recap">
+		<h2 id="recap">Recap</h2>
+		<p>{edition.data.summary}</p>
+	</section>
+</SiteLayout>

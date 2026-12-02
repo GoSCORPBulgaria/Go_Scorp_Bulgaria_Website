@@ -1,0 +1,53 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getCurrentEdition } from '../lib/current-edition';
+import { getEvergreenContent } from '../lib/site-content';
+
+const [{ edition }, evergreen] = await Promise.all([
+	getCurrentEdition(),
+	getEvergreenContent(),
+]);
+---
+
+<SiteLayout
+	title="Practical Info"
+	description="Find practical travel, visa, accommodation, transport, and cancellation information."
+>
+	<header class="page-intro">
+		<h1>Practical information</h1>
+		<p>Travel and stay information for {edition.data.year}.</p>
+	</header>
+
+	<section aria-labelledby="visa">
+		<h2 id="visa">Visa guidance</h2>
+		<p class="notice">{evergreen.visa.status}</p>
+		<p>{evergreen.visa.summary}</p>
+		<p>
+			<a href={evergreen.visa.guidanceUrl} target="_blank" rel="noreferrer">
+				Check the official Bulgaria visa guidance
+			</a>
+		</p>
+	</section>
+
+	<section aria-labelledby="currency">
+		<h2 id="currency">Currency</h2>
+		<p>{evergreen.currencyNote}</p>
+	</section>
+
+	<section aria-labelledby="accommodation">
+		<h2 id="accommodation">Accommodation and transport</h2>
+		<p>{edition.data.logistics.accommodation}</p>
+		<p>{edition.data.logistics.transportation}</p>
+	</section>
+
+	<section aria-labelledby="cancellation">
+		<h2 id="cancellation">Cancellation policy</h2>
+		<p class="notice">{evergreen.cancellationPolicy.status}</p>
+		<p>{edition.data.cancellationSchedule.status}</p>
+		<ul>
+			{edition.data.cancellationSchedule.windows.map((window) => (
+				<li>{window.cutoff}: {window.refundPercentage}% refund</li>
+			))}
+		</ul>
+	</section>
+</SiteLayout>

@@ -1,6 +1,9 @@
 organization:
   name: GoSCORP Bulgaria
   description: "TODO(confirm): confirm the recurring organization description and mission with the project owner."
+  mission: "TODO(confirm): confirm the recurring mission statement with the project owner."
+  objectives:
+    - "TODO(confirm): confirm which objectives are recurring rather than specific to the 2026 edition."
   instagramUrl: https://www.instagram.com/goscorp_bulgaria/
   linktreeUrl: https://linktr.ee/goscorpbulgaria
 
@@ -15,6 +18,8 @@ visa:
   status: "TODO(confirm): verify current Bulgaria and Schengen guidance before publishing."
   summary: Bulgaria is part of the Schengen area; applicants should check official visa requirements.
   guidanceUrl: https://www.mfa.bg/en/services-travel/consular-services/travel-bulgaria/visa-bulgaria
+
+currencyNote: Bulgaria has used the Euro as its national currency since 1 January 2026; old Leva are no longer accepted.
 
 cancellationPolicy:
   status: "TODO(confirm): confirm the refund framework is standing policy."

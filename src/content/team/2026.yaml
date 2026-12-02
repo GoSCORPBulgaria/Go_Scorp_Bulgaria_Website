@@ -47,3 +47,25 @@ members:
   - name: Nely Danailova
     role: Assistant
     city: Plovdiv
+contacts:
+  - name: Darko Stavrev
+    role: Co-Head of OC / National Officer on Human Rights and Peace & SCORP Regional Assistant for Europe
+    emails:
+      - norp.amsbulgaria@gmail.com
+      - ra.scorp.europe@ifmsa.org
+    phone: "+359 87 928 5330"
+  - name: "TODO(confirm): Edzhe Ahmed or Edzhe Berkant"
+    role: Co-Head of OC
+    emails:
+      - edjeberkant@gmail.com
+    phone: "+359 88 526 8875"
+  - name: Zeliha Tayran
+    role: Director, Standing Committee on Human Rights and Peace
+    emails:
+      - scorpd@ifmsa.org
+    phone: "+90 552 214 4761"
+  - name: Yassine Laamarti
+    role: SCORP Engagement & Innovation Assistant
+    emails:
+      - eia.scorp@ifmsa.org
+    phone: "+212 649 784 992"
