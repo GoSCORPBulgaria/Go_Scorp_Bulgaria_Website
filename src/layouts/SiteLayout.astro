@@ -104,6 +104,30 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 		outline-offset: 3px;
 	}
 
+	button:focus-visible,
+	input:focus-visible,
+	select:focus-visible,
+	textarea:focus-visible {
+		outline: 3px solid #a16207;
+		outline-offset: 2px;
+	}
+
+	input,
+	select,
+	textarea {
+		max-width: 100%;
+		font: inherit;
+	}
+
+	textarea {
+		width: 100%;
+	}
+
+	button {
+		padding: 0.55rem 0.85rem;
+		font: inherit;
+	}
+
 	.site-shell {
 		width: min(100% - 2rem, 70rem);
 		margin-inline: auto;
