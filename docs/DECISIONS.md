@@ -45,7 +45,7 @@
 ## 5. Application form and applicant data (locked)
 
 - Native form on the Apply page, plain static HTML with `data-netlify="true"`, honeypot field, optional free reCAPTCHA. Netlify Forms submissions are unlimited on the free plan.
-- Relay: Netlify **outgoing webhook** → **Google Apps Script Web App** bound to the edition's Google Sheet → appends a row. Use the submission's `data` object. Guard the endpoint with a shared secret kept in Script Properties (and configured in the webhook URL). Deploy as: execute as me, access anyone.
+- Relay: Netlify **outgoing webhook** → a small **Netlify Function** (`netlify/functions/apply-relay.mjs`) → **Google Apps Script Web App** bound to the edition's Google Sheet → appends a row. The function forwards the JSON submission, follows the Apps Script ContentService redirect, and only acknowledges Netlify after a successful response. It validates the incoming webhook with `APPS_SCRIPT_SECRET`; the same secret is held in the Apps Script Script Properties and passed to the Web App. Store `APPS_SCRIPT_SECRET` and the Web App's base `/exec` URL as Netlify environment variables; the webhook URL to the Function also includes `?secret=...`. The Apps Script deduplicates retries using Netlify's submission ID. Deploy the Web App as: execute as me, access anyone.
 - **One Sheet file per edition** (Google Sheets only enforces access at file level). Edition YAML holds:
   ```yaml
   applicationData:
