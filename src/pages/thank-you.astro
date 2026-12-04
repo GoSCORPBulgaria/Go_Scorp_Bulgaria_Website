@@ -1,14 +1,119 @@
 ---
+import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import valleyOfRoses from '../assets/brand/thank-you-valley-of-roses.jpg';
 ---
 
 <SiteLayout
 	title="Application received"
 	description="Your application form has been submitted."
 >
-	<header class="page-intro">
-		<h1>Thank you</h1>
-		<p>Your application has been submitted.</p>
-		<p><a href="/">Return to the home page</a></p>
-	</header>
+	<section class="thank-you" aria-labelledby="thank-you-title">
+		<Image
+			class="thank-you__artwork"
+			src={valleyOfRoses}
+			alt=""
+			widths={[400, 640, 800, 1000]}
+			sizes="100vw"
+			format="webp"
+			loading="eager"
+		/>
+		<div class="thank-you__tint" aria-hidden="true"></div>
+		<div class="thank-you__content">
+			<p class="thank-you__eyebrow">Application received</p>
+			<h1 id="thank-you-title">Thank you!</h1>
+			<p>
+				You’ve taken a bold first step toward meaningful change. Stay curious, stay hopeful, and
+				keep an eye on your inbox for updates.
+			</p>
+			<button id="return-home" class="thank-you__action" type="button">
+				Return to the home page
+			</button>
+		</div>
+	</section>
 </SiteLayout>
+
+<script>
+	import { navigate } from 'astro:transitions/client';
+
+	document.querySelector<HTMLButtonElement>('#return-home')?.addEventListener('click', () => {
+		void navigate('/');
+	});
+</script>
+
+<style>
+	.thank-you {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		width: 100vw;
+		min-height: clamp(24rem, 65vh, 42rem);
+		place-items: center;
+		margin: -2rem calc(50% - 50vw) -4rem;
+		overflow: hidden;
+		padding: clamp(2.5rem, 8vw, 5rem) max(1rem, calc((100vw - 70rem) / 2));
+		background: var(--color-forest);
+		color: var(--color-cream);
+		text-align: center;
+	}
+
+	.thank-you__artwork,
+	.thank-you__tint {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.thank-you__artwork {
+		object-fit: cover;
+		object-position: center 54%;
+	}
+
+	.thank-you__tint {
+		background: linear-gradient(110deg, rgb(24 54 44 / 58%), rgb(24 54 44 / 48%));
+	}
+
+	.thank-you__content {
+		width: min(100%, 48rem);
+	}
+
+	.thank-you__eyebrow {
+		margin: 0 0 0.5rem;
+		color: var(--color-gold);
+		font-size: 0.9rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.thank-you h1 {
+		max-width: none;
+		margin: 0;
+		color: var(--color-cream);
+		font-size: clamp(2.75rem, 8vw, 5rem);
+	}
+
+	.thank-you__content > p:not(.thank-you__eyebrow) {
+		max-width: 42ch;
+		margin: 1rem auto 0;
+		font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+	}
+
+	.thank-you__action {
+		min-height: 2.9rem;
+		margin-top: 1.75rem;
+		padding: 0.65rem 1.25rem;
+		border: 0;
+		border-radius: 999px;
+		background: var(--color-cream);
+		color: var(--color-forest);
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.thank-you__action:hover {
+		background: var(--color-gold);
+	}
+</style>

@@ -99,185 +99,178 @@ const [{ edition }, evergreen] = await Promise.all([
 		</div>
 	</section>
 
-	<a class="back-to-top" href="#page-top" aria-label="Back to top">
-		<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-			<path d="M12 19V5m-7 7 7-7 7 7" />
-		</svg>
-	</a>
 </SiteLayout>
 
 <script>
-	const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-	const disclosureStates = new WeakMap<HTMLDetailsElement, boolean>();
-	const disclosureAnimations = new WeakMap<HTMLDetailsElement, Animation>();
+	const initializedGuides = new WeakSet<Element>();
 
-	function setDisclosureOpen(details: HTMLDetailsElement, open: boolean) {
-		const summary = details.querySelector('summary');
-		const content = details.querySelector<HTMLElement>('.guide__content');
-		if (!summary || !content) return;
+	function initializePracticalGuide() {
+		const guideRoot = document.querySelector('.practical-hero');
+		if (!guideRoot || initializedGuides.has(guideRoot)) return;
+		initializedGuides.add(guideRoot);
 
-		const currentHeight = content.getBoundingClientRect().height;
-		const currentStyle = getComputedStyle(content);
-		const currentOpacity = currentHeight === 0 ? 0 : Number.parseFloat(currentStyle.opacity);
-		disclosureAnimations.get(details)?.cancel();
-		disclosureStates.set(details, open);
-		summary.setAttribute('aria-expanded', String(open));
+		const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const disclosureStates = new WeakMap<HTMLDetailsElement, boolean>();
+		const disclosureAnimations = new WeakMap<HTMLDetailsElement, Animation>();
 
-		if (motionPreference.matches) {
-			details.open = open;
-			content.style.removeProperty('height');
-			content.style.removeProperty('padding-block-start');
-			content.style.removeProperty('padding-block-end');
-			content.style.removeProperty('opacity');
-			return;
-		}
+		function setDisclosureOpen(details: HTMLDetailsElement, open: boolean) {
+			const summary = details.querySelector('summary');
+			const content = details.querySelector<HTMLElement>('.guide__content');
+			if (!summary || !content) return;
 
-		if (open) details.open = true;
+			const currentHeight = content.getBoundingClientRect().height;
+			const currentStyle = getComputedStyle(content);
+			const currentOpacity = currentHeight === 0 ? 0 : Number.parseFloat(currentStyle.opacity);
+			disclosureAnimations.get(details)?.cancel();
+			disclosureStates.set(details, open);
+			summary.setAttribute('aria-expanded', String(open));
 
-		const targetHeight = open ? content.scrollHeight : 0;
-		const startPaddingBlockStart =
-			currentHeight === 0 ? '0px' : currentStyle.paddingBlockStart;
-		const startPaddingBlockEnd = currentHeight === 0 ? '0px' : currentStyle.paddingBlockEnd;
-		content.style.height = `${currentHeight}px`;
-		content.style.paddingBlockStart = startPaddingBlockStart;
-		content.style.paddingBlockEnd = startPaddingBlockEnd;
-		content.style.opacity = String(currentOpacity);
-		void content.offsetHeight;
-
-		const animation = content.animate(
-			open
-				? [
-						{
-							height: `${currentHeight}px`,
-							paddingBlockStart: startPaddingBlockStart,
-							paddingBlockEnd: startPaddingBlockEnd,
-							opacity: currentOpacity,
-						},
-						{
-							height: `${targetHeight}px`,
-							paddingBlockStart: '0.25rem',
-							paddingBlockEnd: '1rem',
-							opacity: 1,
-						},
-					]
-				: [
-						{
-							height: `${currentHeight}px`,
-							paddingBlockStart: startPaddingBlockStart,
-							paddingBlockEnd: startPaddingBlockEnd,
-							opacity: currentOpacity,
-						},
-						{
-							height: '0px',
-							paddingBlockStart: '0px',
-							paddingBlockEnd: '0px',
-							opacity: 0,
-						},
-					],
-			{ duration: 560, easing: 'ease-in-out' },
-		);
-		disclosureAnimations.set(details, animation);
-		animation.onfinish = () => {
-			if (disclosureAnimations.get(details) !== animation) return;
-			details.open = open;
-			content.style.removeProperty('height');
-			content.style.removeProperty('padding-block-start');
-			content.style.removeProperty('padding-block-end');
-			content.style.removeProperty('opacity');
-			disclosureAnimations.delete(details);
-		};
-	}
-
-	const guideItems = document.querySelectorAll<HTMLDetailsElement>('.guide__item');
-	const topicLinks = document.querySelectorAll<HTMLAnchorElement>('.topic-nav a[href^="#"]');
-
-	function updateActiveTopic(details: HTMLDetailsElement | null) {
-		for (const link of topicLinks) {
-			if (details && link.hash === `#${details.id}`) {
-				link.setAttribute('aria-current', 'location');
-			} else {
-				link.removeAttribute('aria-current');
+			if (motionPreference.matches) {
+				details.open = open;
+				content.style.removeProperty('height');
+				content.style.removeProperty('padding-block-start');
+				content.style.removeProperty('padding-block-end');
+				content.style.removeProperty('opacity');
+				return;
 			}
+
+			if (open) details.open = true;
+
+			const targetHeight = open ? content.scrollHeight : 0;
+			const startPaddingBlockStart =
+				currentHeight === 0 ? '0px' : currentStyle.paddingBlockStart;
+			const startPaddingBlockEnd =
+				currentHeight === 0 ? '0px' : currentStyle.paddingBlockEnd;
+			content.style.height = `${currentHeight}px`;
+			content.style.paddingBlockStart = startPaddingBlockStart;
+			content.style.paddingBlockEnd = startPaddingBlockEnd;
+			content.style.opacity = String(currentOpacity);
+			void content.offsetHeight;
+
+			const animation = content.animate(
+				open
+					? [
+							{
+								height: `${currentHeight}px`,
+								paddingBlockStart: startPaddingBlockStart,
+								paddingBlockEnd: startPaddingBlockEnd,
+								opacity: currentOpacity,
+							},
+							{
+								height: `${targetHeight}px`,
+								paddingBlockStart: '0.25rem',
+								paddingBlockEnd: '1rem',
+								opacity: 1,
+							},
+						]
+					: [
+							{
+								height: `${currentHeight}px`,
+								paddingBlockStart: startPaddingBlockStart,
+								paddingBlockEnd: startPaddingBlockEnd,
+								opacity: currentOpacity,
+							},
+							{
+								height: '0px',
+								paddingBlockStart: '0px',
+								paddingBlockEnd: '0px',
+								opacity: 0,
+							},
+						],
+				{ duration: 560, easing: 'ease-in-out' },
+			);
+			disclosureAnimations.set(details, animation);
+			animation.onfinish = () => {
+				if (disclosureAnimations.get(details) !== animation) return;
+				details.open = open;
+				content.style.removeProperty('height');
+				content.style.removeProperty('padding-block-start');
+				content.style.removeProperty('padding-block-end');
+				content.style.removeProperty('opacity');
+				disclosureAnimations.delete(details);
+			};
 		}
-	}
 
-	function openGuideItem(details: HTMLDetailsElement) {
-		for (const other of guideItems) {
-			if (other !== details && disclosureStates.get(other)) {
-				setDisclosureOpen(other, false);
-			}
-		}
-		setDisclosureOpen(details, true);
-		updateActiveTopic(details);
-	}
+		const guideItems = document.querySelectorAll<HTMLDetailsElement>('.guide__item');
+		const topicLinks = document.querySelectorAll<HTMLAnchorElement>('.topic-nav a[href^="#"]');
 
-	function closeGuideItem(details: HTMLDetailsElement) {
-		setDisclosureOpen(details, false);
-		updateActiveTopic(null);
-	}
-
-	for (const details of guideItems) {
-		disclosureStates.set(details, details.open);
-		const summary = details.querySelector('summary');
-		summary?.setAttribute('aria-expanded', String(details.open));
-		details.addEventListener(
-			'click',
-			(event) => {
-				const target = event.target;
-				const clickedSummary =
-					target === summary || (target instanceof Node && summary?.contains(target));
-				const clickedMarker = target === details;
-				if (!clickedSummary && !clickedMarker) return;
-
-				event.preventDefault();
-				if (disclosureStates.get(details) ?? details.open) {
-					closeGuideItem(details);
+		function updateActiveTopic(details: HTMLDetailsElement | null) {
+			for (const link of topicLinks) {
+				if (details && link.hash === `#${details.id}`) {
+					link.setAttribute('aria-current', 'location');
 				} else {
+					link.removeAttribute('aria-current');
+				}
+			}
+		}
+
+		function openGuideItem(details: HTMLDetailsElement) {
+			for (const other of guideItems) {
+				if (other !== details && disclosureStates.get(other)) {
+					setDisclosureOpen(other, false);
+				}
+			}
+			setDisclosureOpen(details, true);
+			updateActiveTopic(details);
+		}
+
+		function closeGuideItem(details: HTMLDetailsElement) {
+			setDisclosureOpen(details, false);
+			updateActiveTopic(null);
+		}
+
+		for (const details of guideItems) {
+			disclosureStates.set(details, details.open);
+			const summary = details.querySelector('summary');
+			summary?.setAttribute('aria-expanded', String(details.open));
+			details.addEventListener(
+				'click',
+				(event) => {
+					const target = event.target;
+					const clickedSummary =
+						target === summary || (target instanceof Node && summary?.contains(target));
+					const clickedMarker = target === details;
+					if (!clickedSummary && !clickedMarker) return;
+
+					event.preventDefault();
+					if (disclosureStates.get(details) ?? details.open) {
+						closeGuideItem(details);
+					} else {
+						openGuideItem(details);
+					}
+				},
+				true,
+			);
+			details.addEventListener('toggle', () => {
+				if (details.open && disclosureStates.get(details) === false) {
+					details.open = false;
 					openGuideItem(details);
 				}
-			},
-			true,
-		);
-		details.addEventListener('toggle', () => {
-			if (details.open && disclosureStates.get(details) === false) {
-				details.open = false;
-				openGuideItem(details);
+			});
+		}
+
+		document.querySelector('.topic-nav')?.addEventListener('click', (event) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
+			if (!link) return;
+			const section = document.getElementById(link.hash.slice(1));
+			if (!(section instanceof HTMLDetailsElement)) return;
+			if (disclosureStates.get(section) ?? section.open) {
+				closeGuideItem(section);
+			} else {
+				openGuideItem(section);
 			}
 		});
+
+		updateActiveTopic([...guideItems].find((details) => details.open) ?? null);
 	}
 
-	document.querySelector('.topic-nav')?.addEventListener('click', (event) => {
-		const target = event.target;
-		if (!(target instanceof Element)) return;
-		const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
-		if (!link) return;
-		const section = document.getElementById(link.hash.slice(1));
-		if (!(section instanceof HTMLDetailsElement)) return;
-		if (disclosureStates.get(section) ?? section.open) {
-			closeGuideItem(section);
-		} else {
-			openGuideItem(section);
-		}
-	});
-
-	updateActiveTopic([...guideItems].find((details) => details.open) ?? null);
-
-	const hero = document.querySelector('.practical-hero');
-	const backToTop = document.querySelector('.back-to-top');
-	if (hero && backToTop) {
-		const observer = new IntersectionObserver(([entry]) => {
-			backToTop.classList.toggle('is-visible', !entry.isIntersecting);
-		});
-		observer.observe(hero);
-	}
+	document.addEventListener('astro:page-load', initializePracticalGuide);
+	if (document.readyState !== 'loading') initializePracticalGuide();
 </script>
 
 <style>
-	:global(html) {
-		scroll-behavior: smooth;
-		scroll-padding-top: 1rem;
-	}
-
 	.practical-hero {
 		position: relative;
 		isolation: isolate;
@@ -419,54 +412,4 @@ const [{ edition }, evergreen] = await Promise.all([
 		margin-top: 0.75rem;
 	}
 
-	.back-to-top {
-		position: fixed;
-		z-index: 10;
-		right: 1rem;
-		bottom: 1rem;
-		display: grid;
-		width: 3rem;
-		height: 3rem;
-		place-items: center;
-		border: 1px solid var(--color-cream);
-		border-radius: 50%;
-		background: var(--color-forest);
-		box-shadow: 0 0.25rem 0.75rem rgb(15 35 28 / 25%);
-		color: var(--color-cream);
-		opacity: 0;
-		transform: translateY(0.5rem);
-		transition: opacity 200ms ease, transform 200ms ease, visibility 200ms;
-		visibility: hidden;
-	}
-
-	.back-to-top.is-visible {
-		opacity: 1;
-		transform: translateY(0);
-		visibility: visible;
-	}
-
-	.back-to-top:hover {
-		background: var(--color-cream);
-		color: var(--color-forest);
-	}
-
-	.back-to-top svg {
-		width: 1.4rem;
-		height: 1.4rem;
-		fill: none;
-		stroke: currentColor;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		stroke-width: 2;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		:global(html) {
-			scroll-behavior: auto;
-		}
-
-		.back-to-top {
-			transition: none;
-		}
-	}
 </style>

@@ -1,7 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCurrentEdition } from '../lib/current-edition';
 import { getEvergreenContent } from '../lib/site-content';
+import varnaBoats from '../assets/brand/apply-hero-varna-boats.jpg';
 
 const [{ edition }, evergreen] = await Promise.all([
 	getCurrentEdition(),
@@ -17,26 +19,49 @@ const currency = new Intl.NumberFormat('en', {
 	title="Apply"
 	description="Review eligibility and fee information for the current GoSCORP Bulgaria edition."
 >
-	<header class="page-intro">
-		<h1>Apply for {edition.data.year}</h1>
-		<p>Review the eligibility and fee details before applying.</p>
+	<header class="apply-hero">
+		<Image
+			class="apply-hero__artwork"
+			src={varnaBoats}
+			alt=""
+			widths={[320, 480, 612]}
+			sizes="(min-width: 72rem) 70rem, calc(100vw - 2rem)"
+			format="webp"
+			loading="eager"
+		/>
+		<div class="apply-hero__tint" aria-hidden="true"></div>
+		<div class="apply-hero__content">
+			<p class="apply-hero__eyebrow">{edition.data.title}</p>
+			<h1>Apply for {edition.data.year}</h1>
+			<p>Review the eligibility and fee details before applying.</p>
+			<a class="apply-hero__action" href="#application-form-heading">Go to the application form</a>
+		</div>
 	</header>
 
-	<section aria-labelledby="eligibility-summary">
-		<h2 id="eligibility-summary">Eligibility</h2>
-		<p class="notice">{evergreen.eligibility.status}</p>
-		<ul>
-			{evergreen.eligibility.criteria.map((criterion) => <li>{criterion}</li>)}
-		</ul>
-	</section>
+	<div class="apply-summary">
+		<section class="apply-summary__card" aria-labelledby="eligibility-summary">
+			<h2 id="eligibility-summary">Eligibility</h2>
+			<p class="notice">{evergreen.eligibility.status}</p>
+			<ul>
+				{evergreen.eligibility.criteria.map((criterion) => <li>{criterion}</li>)}
+			</ul>
+		</section>
 
-	<section aria-labelledby="fee-summary">
-		<h2 id="fee-summary">Fee</h2>
-		<p>The fee for {edition.data.year} is <strong>{currency.format(edition.data.fee.amount)}</strong>.</p>
-		<p><a href="/eligibility-fees/">View full eligibility and fee details</a></p>
-	</section>
+		<section class="apply-summary__card" aria-labelledby="fee-summary">
+			<h2 id="fee-summary">Fee</h2>
+			<p>
+				The fee for {edition.data.year} is
+				<strong>{currency.format(edition.data.fee.amount)}</strong>.
+			</p>
+			<p>
+				<a class="apply-summary__action" href="/eligibility-fees/">
+					View full eligibility and fee details
+				</a>
+			</p>
+		</section>
+	</div>
 
-	<section aria-labelledby="application-form-heading">
+	<section class="application-section" aria-labelledby="application-form-heading">
 		<h2 id="application-form-heading">Application form</h2>
 		<p class="notice">
 			Draft application fields — confirm the field list and privacy wording with the organizing
@@ -44,6 +69,8 @@ const currency = new Intl.NumberFormat('en', {
 		</p>
 
 		<form
+			class="application-form"
+			data-astro-reload
 			name="apply"
 			method="POST"
 			action="/thank-you/"
@@ -59,7 +86,7 @@ const currency = new Intl.NumberFormat('en', {
 				</label>
 			</p>
 
-			<fieldset>
+			<fieldset class="application-form__applicant">
 				<legend>Applicant details</legend>
 				<p>
 					<label for="full-name">Full name</label>
@@ -112,11 +139,11 @@ const currency = new Intl.NumberFormat('en', {
 						required
 					/>
 				</p>
-				<p>
+				<p class="application-form__wide">
 					<label for="scorp-experience">SCORP or human-rights experience (optional)</label>
 					<textarea id="scorp-experience" name="scorp-experience" rows="4"></textarea>
 				</p>
-				<p>
+				<p class="application-form__wide">
 					<label for="motivation">Motivation</label>
 					<textarea id="motivation" name="motivation" rows="6" required></textarea>
 				</p>
@@ -129,7 +156,7 @@ const currency = new Intl.NumberFormat('en', {
 						<option value="unsure">Unsure</option>
 					</select>
 				</p>
-				<p>
+				<p class="application-form__wide">
 					<label for="dietary-restrictions">Dietary restrictions (optional)</label>
 					<textarea id="dietary-restrictions" name="dietary-restrictions" rows="3"></textarea>
 				</p>
@@ -139,7 +166,7 @@ const currency = new Intl.NumberFormat('en', {
 				</p>
 			</fieldset>
 
-			<fieldset>
+			<fieldset class="application-form__confirmations">
 				<legend>Confirmations</legend>
 				<p>
 					<input id="fee-understood" name="fee-understood" type="checkbox" value="yes" required />
@@ -186,11 +213,11 @@ const currency = new Intl.NumberFormat('en', {
 				</p>
 			</fieldset>
 
-			<p><button type="submit">Submit application</button></p>
+			<p class="application-form__submit"><button type="submit">Submit application</button></p>
 		</form>
 	</section>
 
-	<section id="privacy" aria-labelledby="privacy-heading">
+	<section id="privacy" class="privacy-section" aria-labelledby="privacy-heading">
 		<h2 id="privacy-heading">Privacy information</h2>
 		<p class="notice">
 			TODO(confirm): Before opening applications, confirm the privacy notice and consent wording
@@ -200,3 +227,239 @@ const currency = new Intl.NumberFormat('en', {
 		</p>
 	</section>
 </SiteLayout>
+
+<style>
+	.apply-hero {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		align-content: center;
+		min-height: clamp(20rem, 42vw, 26rem);
+		margin-bottom: 2rem;
+		padding: clamp(1.75rem, 5vw, 3.25rem);
+		overflow: hidden;
+		border-radius: 1.25rem;
+		background: var(--color-forest);
+		color: var(--color-cream);
+	}
+
+	.apply-hero__artwork,
+	.apply-hero__tint {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.apply-hero__artwork {
+		object-fit: cover;
+		object-position: center 56%;
+	}
+
+	.apply-hero__tint {
+		background: linear-gradient(110deg, rgb(24 54 44 / 64%), rgb(24 54 44 / 50%));
+	}
+
+	.apply-hero__content {
+		width: min(100%, 55rem);
+	}
+
+	.apply-hero__eyebrow {
+		margin: 0 0 0.5rem;
+		color: var(--color-gold);
+		font-size: 0.9rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.apply-hero h1 {
+		margin: 0;
+		color: var(--color-cream);
+	}
+
+	.apply-hero > p:not(.apply-hero__eyebrow) {
+		max-width: 55ch;
+		margin: 0.75rem 0 0;
+	}
+
+	.apply-hero__action {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		margin-top: 1.25rem;
+		padding: 0.6rem 1rem;
+		border-radius: 999px;
+		background: var(--color-cream);
+		color: var(--color-forest);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.apply-hero__action:hover {
+		background: var(--color-gold);
+	}
+
+	.apply-summary {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.apply-summary__card {
+		padding: clamp(1.25rem, 3vw, 1.75rem);
+		border: 1px solid var(--color-border);
+		border-radius: 1rem;
+		background: #fff;
+		box-shadow: 0 0.5rem 1.5rem rgb(15 35 28 / 7%);
+	}
+
+	.apply-summary__card h2 {
+		margin-top: 0;
+	}
+
+	.apply-summary__action {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		padding: 0.6rem 1rem;
+		border-radius: 0.5rem;
+		background: var(--color-forest);
+		color: var(--color-cream);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.apply-summary__action:hover {
+		background: var(--color-deep-sage);
+	}
+
+	.application-section {
+		margin-top: 2.5rem;
+	}
+
+	.application-section > h2 {
+		margin-bottom: 0.75rem;
+		scroll-margin-top: 1rem;
+	}
+
+	.application-section > .notice {
+		margin-bottom: 1.25rem;
+	}
+
+	.application-form {
+		display: grid;
+		gap: 1.5rem;
+		padding: clamp(1rem, 4vw, 2rem);
+		border: 1px solid var(--color-border);
+		border-radius: 1rem;
+		background: #fff;
+		box-shadow: 0 0.5rem 1.5rem rgb(15 35 28 / 7%);
+	}
+
+	.application-form fieldset {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+		min-width: 0;
+		margin: 0;
+		padding: 1.25rem 0 0;
+		border: 0;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.application-form legend {
+		padding: 0 0.75rem 0 0;
+		color: var(--color-forest);
+		font-size: 1.2rem;
+		font-weight: 700;
+	}
+
+	.application-form p {
+		margin: 0;
+	}
+
+	.application-form__applicant p {
+		display: grid;
+		align-content: start;
+		gap: 0.4rem;
+	}
+
+	.application-form label {
+		font-weight: 600;
+	}
+
+	.application-form input:not([type='checkbox']),
+	.application-form select,
+	.application-form textarea {
+		width: 100%;
+		min-height: 2.75rem;
+		padding: 0.6rem 0.7rem;
+		border: 1px solid #aeb8b3;
+		border-radius: 0.45rem;
+		background: #fff;
+		color: var(--color-ink);
+	}
+
+	.application-form textarea {
+		min-height: 7rem;
+		resize: vertical;
+	}
+
+	.application-form__confirmations p {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: start;
+		gap: 0.65rem;
+	}
+
+	.application-form input[type='checkbox'] {
+		width: 1.15rem;
+		height: 1.15rem;
+		margin: 0.25rem 0 0;
+		accent-color: var(--color-deep-sage);
+	}
+
+	.application-form__submit button {
+		min-height: 2.9rem;
+		padding: 0.65rem 1.25rem;
+		border: 0;
+		border-radius: 0.5rem;
+		background: var(--color-forest);
+		color: var(--color-cream);
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.application-form__submit button:hover {
+		background: var(--color-deep-sage);
+	}
+
+	.privacy-section {
+		margin-top: 2.5rem;
+		padding: clamp(1.25rem, 3vw, 1.75rem);
+		border: 1px solid var(--color-border);
+		border-radius: 1rem;
+		background: #fff;
+		scroll-margin-top: 1rem;
+	}
+
+	.privacy-section h2 {
+		margin-top: 0;
+	}
+
+	@media (min-width: 48rem) {
+		.apply-summary {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.application-form__applicant {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.application-form__wide {
+			grid-column: 1 / -1;
+		}
+	}
+
+</style>

@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
 import '@fontsource-variable/montserrat/wght.css';
 import '@fontsource/marck-script/index.css';
 import { getEvergreenContent } from '../lib/site-content';
@@ -37,6 +38,7 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 		<meta property="og:description" content={description} />
 		<meta property="og:image" content={ogImage} />
 		<title>{pageTitle}</title>
+		<ClientRouter fallback="animate" />
 	</head>
 	<body>
 		<a class="skip-link" href="#main-content">Skip to content</a>
@@ -61,7 +63,7 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 				</nav>
 			</div>
 		</header>
-		<main id="main-content" class="site-shell">
+		<main id="main-content" class="site-shell" transition:animate="fade">
 			<slot />
 		</main>
 		<footer class="site-footer">
@@ -72,8 +74,34 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 				<a href={organization.linktreeUrl} target="_blank" rel="noreferrer">Linktree</a>
 			</div>
 		</footer>
+		<a class="back-to-top" href="#page-top" aria-label="Back to top">
+			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+				<path d="M12 19V5m-7 7 7-7 7 7" />
+			</svg>
+		</a>
 	</body>
 </html>
+
+<script>
+	let backToTopObserver: IntersectionObserver | undefined;
+
+	function updateBackToTopVisibility() {
+		backToTopObserver?.disconnect();
+		const button = document.querySelector<HTMLElement>('.back-to-top');
+		const mainContent = document.querySelector<HTMLElement>('#main-content');
+		const topArea = mainContent?.firstElementChild ?? document.querySelector('.site-header');
+		if (!button || !topArea) return;
+
+		button.classList.remove('is-visible');
+		backToTopObserver = new IntersectionObserver(([entry]) => {
+			button.classList.toggle('is-visible', !entry.isIntersecting);
+		});
+		backToTopObserver.observe(topArea);
+	}
+
+	updateBackToTopVisibility();
+	document.addEventListener('astro:page-load', updateBackToTopVisibility);
+</script>
 
 <style is:global>
 	:root {
@@ -95,6 +123,11 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 		background: var(--color-cream);
 		font-synthesis: none;
 		text-rendering: optimizeLegibility;
+	}
+
+	html {
+		scroll-behavior: smooth;
+		scroll-padding-top: 1rem;
 	}
 
 	* {
@@ -264,6 +297,57 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 
 	.skip-link:focus {
 		transform: translateY(0);
+	}
+
+	.back-to-top {
+		position: fixed;
+		z-index: 10;
+		right: 1rem;
+		bottom: 1rem;
+		display: grid;
+		width: 3rem;
+		height: 3rem;
+		place-items: center;
+		border: 1px solid var(--color-cream);
+		border-radius: 50%;
+		background: var(--color-forest);
+		box-shadow: 0 0.25rem 0.75rem rgb(15 35 28 / 25%);
+		color: var(--color-cream);
+		opacity: 0;
+		transform: translateY(0.5rem);
+		transition: opacity 200ms ease, transform 200ms ease, visibility 200ms;
+		visibility: hidden;
+	}
+
+	.back-to-top.is-visible {
+		opacity: 1;
+		transform: translateY(0);
+		visibility: visible;
+	}
+
+	.back-to-top:hover {
+		background: var(--color-cream);
+		color: var(--color-forest);
+	}
+
+	.back-to-top svg {
+		width: 1.4rem;
+		height: 1.4rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+
+		.back-to-top {
+			transition: none;
+		}
 	}
 
 	@media (min-width: 48rem) {
