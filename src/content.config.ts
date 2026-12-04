@@ -137,4 +137,17 @@ const settings = defineCollection({
 	}),
 });
 
-export const collections = { evergreen, editions, team, pastEditions, settings };
+const admins = defineCollection({
+	loader: glob({ base: './src/content/admins', pattern: '**/*.yaml' }),
+	schema: z.object({
+		admins: z.array(
+			z.object({
+				email: z.email(),
+				name: z.string().min(1),
+				role: z.enum(['admin', 'editor']),
+			}),
+		),
+	}),
+});
+
+export const collections = { evergreen, editions, team, pastEditions, settings, admins };

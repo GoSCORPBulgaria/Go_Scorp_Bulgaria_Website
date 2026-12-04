@@ -1,0 +1,7 @@
+admins:
+  - email: admin@example.invalid
+    name: "TODO(confirm): replace with an approved admin name."
+    role: admin
+  - email: editor@example.invalid
+    name: "TODO(confirm): replace with an approved editor name."
+    role: editor
