@@ -1,7 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCurrentEdition } from '../lib/current-edition';
 import { getEvergreenContent } from '../lib/site-content';
+import practicalArtwork from '../assets/brand/practical-guide-mountain-town.png';
 
 const [{ edition }, evergreen] = await Promise.all([
 	getCurrentEdition(),
@@ -13,41 +15,458 @@ const [{ edition }, evergreen] = await Promise.all([
 	title="Practical Info"
 	description="Find practical travel, visa, accommodation, transport, and cancellation information."
 >
-	<header class="page-intro">
-		<h1>Practical information</h1>
-		<p>Travel and stay information for {edition.data.year}.</p>
-	</header>
-
-	<section aria-labelledby="visa">
-		<h2 id="visa">Visa guidance</h2>
-		<p class="notice">{evergreen.visa.status}</p>
-		<p>{evergreen.visa.summary}</p>
-		<p>
-			<a href={evergreen.visa.guidanceUrl} target="_blank" rel="noreferrer">
-				Check the official Bulgaria visa guidance
-			</a>
-		</p>
+	<section class="practical-hero" aria-labelledby="practical-title">
+		<Image
+			class="practical-hero__artwork"
+			src={practicalArtwork}
+			alt=""
+			widths={[640, 960, 1280, 1600]}
+			sizes="100vw"
+			format="webp"
+			loading="eager"
+		/>
+		<div class="practical-hero__tint" aria-hidden="true"></div>
+		<div class="practical-hero__inner">
+			<p class="practical-hero__eyebrow">{edition.data.title}</p>
+			<h1 id="practical-title">Practical guide</h1>
+			<p class="practical-hero__subtitle">
+				Plan your stay with GoSCORP Bulgaria.
+			</p>
+			<p class="practical-hero__note">
+				Demo preview: replace each TODO(confirm) with organizer-approved information before publishing.
+			</p>
+			<nav class="topic-nav" aria-label="Practical information topics">
+				<a href="#visa">Visa</a>
+				<a href="#currency">Currency</a>
+				<a href="#accommodation">Accommodation</a>
+				<a href="#transport">Transport</a>
+				<a href="#cancellation">Cancellation</a>
+			</nav>
+		</div>
 	</section>
 
-	<section aria-labelledby="currency">
-		<h2 id="currency">Currency</h2>
-		<p>{evergreen.currencyNote}</p>
+	<section class="guide" aria-labelledby="guide-title">
+		<h2 id="guide-title">Plan your stay</h2>
+		<div class="guide__list">
+			<details id="visa" class="guide__item" open>
+				<summary>Visa guidance</summary>
+				<div class="guide__content">
+					<p class="notice">{evergreen.visa.status}</p>
+					<p>{evergreen.visa.summary}</p>
+					<p>
+						<a href={evergreen.visa.guidanceUrl} target="_blank" rel="noreferrer">
+							Check the official Bulgaria visa guidance
+						</a>
+					</p>
+				</div>
+			</details>
+
+			<details id="currency" class="guide__item">
+				<summary>Currency</summary>
+				<div class="guide__content">
+					<p>{evergreen.currencyNote}</p>
+				</div>
+			</details>
+
+			<details id="accommodation" class="guide__item">
+				<summary>Accommodation</summary>
+				<div class="guide__content">
+					<p>{edition.data.logistics.accommodation}</p>
+					<p class="notice">{edition.data.logistics.accommodationDetails}</p>
+				</div>
+			</details>
+
+			<details id="transport" class="guide__item">
+				<summary>Transport</summary>
+				<div class="guide__content">
+					<p>{edition.data.logistics.transportation}</p>
+					<p class="notice">{edition.data.logistics.transportationDetails}</p>
+				</div>
+			</details>
+
+			<details id="cancellation" class="guide__item">
+				<summary>Cancellation and refunds</summary>
+				<div class="guide__content">
+					<p class="notice">{evergreen.cancellationPolicy.status}</p>
+					<p class="notice">{edition.data.cancellationSchedule.status}</p>
+					<ul>
+						{edition.data.cancellationSchedule.windows.map((window) => (
+							<li>{window.cutoff}: {window.refundPercentage}% refund</li>
+						))}
+					</ul>
+				</div>
+			</details>
+		</div>
 	</section>
 
-	<section aria-labelledby="accommodation">
-		<h2 id="accommodation">Accommodation and transport</h2>
-		<p>{edition.data.logistics.accommodation}</p>
-		<p>{edition.data.logistics.transportation}</p>
-	</section>
-
-	<section aria-labelledby="cancellation">
-		<h2 id="cancellation">Cancellation policy</h2>
-		<p class="notice">{evergreen.cancellationPolicy.status}</p>
-		<p>{edition.data.cancellationSchedule.status}</p>
-		<ul>
-			{edition.data.cancellationSchedule.windows.map((window) => (
-				<li>{window.cutoff}: {window.refundPercentage}% refund</li>
-			))}
-		</ul>
-	</section>
+	<a class="back-to-top" href="#page-top" aria-label="Back to top">
+		<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+			<path d="M12 19V5m-7 7 7-7 7 7" />
+		</svg>
+	</a>
 </SiteLayout>
+
+<script>
+	const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const disclosureStates = new WeakMap<HTMLDetailsElement, boolean>();
+	const disclosureAnimations = new WeakMap<HTMLDetailsElement, Animation>();
+
+	function setDisclosureOpen(details: HTMLDetailsElement, open: boolean) {
+		const summary = details.querySelector('summary');
+		const content = details.querySelector<HTMLElement>('.guide__content');
+		if (!summary || !content) return;
+
+		const currentHeight = content.getBoundingClientRect().height;
+		const currentStyle = getComputedStyle(content);
+		const currentOpacity = currentHeight === 0 ? 0 : Number.parseFloat(currentStyle.opacity);
+		disclosureAnimations.get(details)?.cancel();
+		disclosureStates.set(details, open);
+		summary.setAttribute('aria-expanded', String(open));
+
+		if (motionPreference.matches) {
+			details.open = open;
+			content.style.removeProperty('height');
+			content.style.removeProperty('padding-block-start');
+			content.style.removeProperty('padding-block-end');
+			content.style.removeProperty('opacity');
+			return;
+		}
+
+		if (open) details.open = true;
+
+		const targetHeight = open ? content.scrollHeight : 0;
+		const startPaddingBlockStart =
+			currentHeight === 0 ? '0px' : currentStyle.paddingBlockStart;
+		const startPaddingBlockEnd = currentHeight === 0 ? '0px' : currentStyle.paddingBlockEnd;
+		content.style.height = `${currentHeight}px`;
+		content.style.paddingBlockStart = startPaddingBlockStart;
+		content.style.paddingBlockEnd = startPaddingBlockEnd;
+		content.style.opacity = String(currentOpacity);
+		void content.offsetHeight;
+
+		const animation = content.animate(
+			open
+				? [
+						{
+							height: `${currentHeight}px`,
+							paddingBlockStart: startPaddingBlockStart,
+							paddingBlockEnd: startPaddingBlockEnd,
+							opacity: currentOpacity,
+						},
+						{
+							height: `${targetHeight}px`,
+							paddingBlockStart: '0.25rem',
+							paddingBlockEnd: '1rem',
+							opacity: 1,
+						},
+					]
+				: [
+						{
+							height: `${currentHeight}px`,
+							paddingBlockStart: startPaddingBlockStart,
+							paddingBlockEnd: startPaddingBlockEnd,
+							opacity: currentOpacity,
+						},
+						{
+							height: '0px',
+							paddingBlockStart: '0px',
+							paddingBlockEnd: '0px',
+							opacity: 0,
+						},
+					],
+			{ duration: 560, easing: 'ease-in-out' },
+		);
+		disclosureAnimations.set(details, animation);
+		animation.onfinish = () => {
+			if (disclosureAnimations.get(details) !== animation) return;
+			details.open = open;
+			content.style.removeProperty('height');
+			content.style.removeProperty('padding-block-start');
+			content.style.removeProperty('padding-block-end');
+			content.style.removeProperty('opacity');
+			disclosureAnimations.delete(details);
+		};
+	}
+
+	const guideItems = document.querySelectorAll<HTMLDetailsElement>('.guide__item');
+	const topicLinks = document.querySelectorAll<HTMLAnchorElement>('.topic-nav a[href^="#"]');
+
+	function updateActiveTopic(details: HTMLDetailsElement | null) {
+		for (const link of topicLinks) {
+			if (details && link.hash === `#${details.id}`) {
+				link.setAttribute('aria-current', 'location');
+			} else {
+				link.removeAttribute('aria-current');
+			}
+		}
+	}
+
+	function openGuideItem(details: HTMLDetailsElement) {
+		for (const other of guideItems) {
+			if (other !== details && disclosureStates.get(other)) {
+				setDisclosureOpen(other, false);
+			}
+		}
+		setDisclosureOpen(details, true);
+		updateActiveTopic(details);
+	}
+
+	function closeGuideItem(details: HTMLDetailsElement) {
+		setDisclosureOpen(details, false);
+		updateActiveTopic(null);
+	}
+
+	for (const details of guideItems) {
+		disclosureStates.set(details, details.open);
+		const summary = details.querySelector('summary');
+		summary?.setAttribute('aria-expanded', String(details.open));
+		details.addEventListener(
+			'click',
+			(event) => {
+				const target = event.target;
+				const clickedSummary =
+					target === summary || (target instanceof Node && summary?.contains(target));
+				const clickedMarker = target === details;
+				if (!clickedSummary && !clickedMarker) return;
+
+				event.preventDefault();
+				if (disclosureStates.get(details) ?? details.open) {
+					closeGuideItem(details);
+				} else {
+					openGuideItem(details);
+				}
+			},
+			true,
+		);
+		details.addEventListener('toggle', () => {
+			if (details.open && disclosureStates.get(details) === false) {
+				details.open = false;
+				openGuideItem(details);
+			}
+		});
+	}
+
+	document.querySelector('.topic-nav')?.addEventListener('click', (event) => {
+		const target = event.target;
+		if (!(target instanceof Element)) return;
+		const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
+		if (!link) return;
+		const section = document.getElementById(link.hash.slice(1));
+		if (!(section instanceof HTMLDetailsElement)) return;
+		if (disclosureStates.get(section) ?? section.open) {
+			closeGuideItem(section);
+		} else {
+			openGuideItem(section);
+		}
+	});
+
+	updateActiveTopic([...guideItems].find((details) => details.open) ?? null);
+
+	const hero = document.querySelector('.practical-hero');
+	const backToTop = document.querySelector('.back-to-top');
+	if (hero && backToTop) {
+		const observer = new IntersectionObserver(([entry]) => {
+			backToTop.classList.toggle('is-visible', !entry.isIntersecting);
+		});
+		observer.observe(hero);
+	}
+</script>
+
+<style>
+	:global(html) {
+		scroll-behavior: smooth;
+		scroll-padding-top: 1rem;
+	}
+
+	.practical-hero {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		width: 100vw;
+		margin: -2rem calc(50% - 50vw) 2rem;
+		padding: clamp(3rem, 8vw, 5.5rem) max(1rem, calc((100vw - 70rem) / 2));
+		overflow: hidden;
+		background-color: var(--color-forest);
+		color: var(--color-cream);
+		text-align: center;
+	}
+
+	.practical-hero__artwork,
+	.practical-hero__tint {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.practical-hero__artwork {
+		object-fit: cover;
+		object-position: center 56%;
+	}
+
+	.practical-hero__tint {
+		background: linear-gradient(110deg, rgb(24 54 44 / 64%), rgb(24 54 44 / 50%));
+	}
+
+	.practical-hero__inner {
+		width: min(100%, 70rem);
+		margin-inline: auto;
+	}
+
+	.practical-hero__eyebrow {
+		margin: 0 0 0.5rem;
+		color: var(--color-gold);
+		font-size: 0.9rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.practical-hero h1 {
+		max-width: none;
+		margin: 0;
+		color: var(--color-cream);
+		font-size: clamp(2.3rem, 8vw, 4.8rem);
+		letter-spacing: 0.025em;
+		text-transform: uppercase;
+	}
+
+	.practical-hero__subtitle {
+		margin: 0.75rem 0 0;
+		font-size: clamp(1rem, 2vw, 1.25rem);
+	}
+
+	.practical-hero__note {
+		margin: 0.5rem 0 0;
+		font-size: 0.9rem;
+	}
+
+	.topic-nav {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+		margin-top: 1.75rem;
+	}
+
+	.topic-nav a {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		justify-content: center;
+		padding: 0.55rem 1rem;
+		border: 1px solid rgb(247 245 235 / 52%);
+		border-radius: 999px;
+		background: rgb(255 255 255 / 8%);
+		color: var(--color-cream);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.topic-nav a:hover {
+		background: var(--color-cream);
+		color: var(--color-forest);
+	}
+
+	.topic-nav a[aria-current='location'] {
+		border-color: var(--color-cream);
+		background: var(--color-cream);
+		color: var(--color-forest);
+	}
+
+	.guide__list {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.guide__item {
+		scroll-margin-top: 1rem;
+		overflow: hidden;
+		border: 1px solid var(--color-border);
+		border-radius: 1rem;
+		background: #fff;
+		box-shadow: 0 0.5rem 1.5rem rgb(15 35 28 / 7%);
+	}
+
+	.guide__item summary {
+		padding: 0.85rem 1rem;
+		color: var(--color-forest);
+		font-size: 1.05rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.guide__item summary::marker {
+		color: var(--color-olive);
+	}
+
+	.guide__item summary:focus-visible {
+		outline: 3px solid var(--color-focus);
+		outline-offset: -3px;
+	}
+
+	.guide__item[open] summary {
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.guide__content {
+		overflow: hidden;
+		padding: 0.25rem 1rem 1rem;
+	}
+
+	.guide__content > :first-child {
+		margin-top: 0.75rem;
+	}
+
+	.back-to-top {
+		position: fixed;
+		z-index: 10;
+		right: 1rem;
+		bottom: 1rem;
+		display: grid;
+		width: 3rem;
+		height: 3rem;
+		place-items: center;
+		border: 1px solid var(--color-cream);
+		border-radius: 50%;
+		background: var(--color-forest);
+		box-shadow: 0 0.25rem 0.75rem rgb(15 35 28 / 25%);
+		color: var(--color-cream);
+		opacity: 0;
+		transform: translateY(0.5rem);
+		transition: opacity 200ms ease, transform 200ms ease, visibility 200ms;
+		visibility: hidden;
+	}
+
+	.back-to-top.is-visible {
+		opacity: 1;
+		transform: translateY(0);
+		visibility: visible;
+	}
+
+	.back-to-top:hover {
+		background: var(--color-cream);
+		color: var(--color-forest);
+	}
+
+	.back-to-top svg {
+		width: 1.4rem;
+		height: 1.4rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(html) {
+			scroll-behavior: auto;
+		}
+
+		.back-to-top {
+			transition: none;
+		}
+	}
+</style>

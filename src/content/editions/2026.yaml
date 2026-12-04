@@ -18,8 +18,12 @@ cities:
 logistics:
   accommodation: Accommodation is in student dormitories at each university; any
     changes are communicated and remain within the amount paid.
+  accommodationDetails: "TODO(confirm): add residence names, addresses,
+    check-in/check-out details, and facilities for the demo."
   transportation: Travel between cities is by bus or train; public transport is
     used within cities.
+  transportationDetails: "TODO(confirm): add arrival guidance, transfer meeting
+    points, and local transport instructions for the demo."
 agenda: "TODO(confirm): daily agenda is image-only in the source; request text
   from the organizing committee or transcribe it."
 socialProgram:

@@ -92,7 +92,9 @@ collections:
         widget: object
         fields:
           - { label: Accommodation, name: accommodation, widget: text }
+          - { label: Accommodation details, name: accommodationDetails, widget: text, hint: "Keep TODO(confirm) until names, addresses, and check-in details are confirmed." }
           - { label: Transportation, name: transportation, widget: text }
+          - { label: Transportation details, name: transportationDetails, widget: text, hint: "Keep TODO(confirm) until arrival and local transport instructions are confirmed." }
       - { label: Agenda, name: agenda, widget: text, hint: "Keep TODO(confirm) if the agenda is not available as text." }
       - label: Social program
         name: socialProgram

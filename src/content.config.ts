@@ -58,7 +58,9 @@ const editions = defineCollection({
 			.min(1),
 		logistics: z.object({
 			accommodation: z.string().min(1),
+			accommodationDetails: z.string().min(1),
 			transportation: z.string().min(1),
+			transportationDetails: z.string().min(1),
 		}),
 		agenda: z.string().min(1),
 		socialProgram: z.array(z.string().min(1)),

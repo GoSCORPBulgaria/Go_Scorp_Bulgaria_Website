@@ -4,7 +4,9 @@ Source: `Go_SCORP_Bulgaria_2026_invitation_package.pdf` (made in Canva). Resolut
 
 `goscorp-bulgaria-logo.png` is a transparent PNG provided for local design review. Confirm publication rights before deploying it publicly.
 
-Before using publicly, confirm with the organizing committee:
+`practical-guide-mountain-town.png` is a user-supplied image from the local `goscorp-assets` folder for the Practical Info hero. Publication rights have not been confirmed; do not deploy it publicly until they are.
+
+Before using artwork extracted from the invitation package publicly, confirm with the organizing committee:
 - rights to the paintings, watercolour and stock-style images (they may be third-party or Canva assets);
 - permission to publish the dorm room photos.
 

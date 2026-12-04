@@ -88,7 +88,8 @@ docs/                 DECISIONS.md, brief, keeper handoff, new-edition checklist
 6. Vector logo and brand guide: not available; a transparent raster logo is available for local review. Confirm publication rights before public use.
 7. Bulgarian-language version: not decided (English only for now).
 8. Whether the tagline "Pack Your Bags and come to Bulgaria" is recurring or 2026-only.
-9. Visual design direction: supplied by the project owner for the MVP; use a warm, outdoorsy editorial style with a sage, olive, forest, cream, and gold palette. Confirm asset rights before public use.
+9. Visual design direction: supplied by the project owner for the MVP; use a warm, outdoorsy editorial style with a sage, olive, forest, cream, and gold palette. Use IFMSA.cz's Survival Guide as layout inspiration for a prominent guide header, pill navigation, and rounded disclosure cards; retain GoSCORP's own palette and do not copy its assets or text. Confirm asset rights before public use.
+10. Practical-info details: accommodation addresses, check-in details, arrival guidance, transfer meeting points, and local transport instructions are not supplied; keep them as visible `TODO(confirm)` placeholders.
 
 ## 9. Verify at setup (assumptions to check, not facts)
 
