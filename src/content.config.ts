@@ -42,7 +42,7 @@ const editions = defineCollection({
 	schema: z.object({
 		year: z.number().int(),
 		title: z.string().min(1),
-		editionNumber: z.number().int().positive(),
+		editionNumber: z.number().int().positive().optional(),
 		theme: z.string().min(1),
 		tagline: z.string().min(1).optional(),
 		subtitle: z.string().min(1).optional(),
@@ -53,9 +53,17 @@ const editions = defineCollection({
 				z.object({
 					name: z.string().min(1),
 					dates: z.string().min(1),
+					gallery: z
+						.array(
+							z.object({
+								file: z.string().min(1),
+								alt: z.string().min(1),
+							}),
+						),
+					description: z.string().min(1),
+					highlights: z.array(z.string().min(1)),
 				}),
-			)
-			.min(1),
+			),
 		logistics: z.object({
 			accommodation: z.string().min(1),
 			accommodationDetails: z.string().min(1),
@@ -65,8 +73,8 @@ const editions = defineCollection({
 		agenda: z.string().min(1),
 		socialProgram: z.array(z.string().min(1)),
 		fee: z.object({
-			amount: z.number().positive(),
-			currency: z.string().length(3),
+			amount: z.number().positive().optional(),
+			currency: z.string().length(3).optional(),
 			includes: z.array(z.string().min(1)).min(1),
 		}),
 		livingCosts: z.array(
@@ -111,8 +119,7 @@ const team = defineCollection({
 					role: z.string().min(1),
 					city: z.string().optional(),
 				}),
-			)
-			.min(1),
+			),
 		contacts: z.array(
 			z.object({
 				name: z.string().min(1),

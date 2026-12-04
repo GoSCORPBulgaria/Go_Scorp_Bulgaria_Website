@@ -3,12 +3,16 @@ import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCurrentEdition } from '../lib/current-edition';
 import { getEvergreenContent } from '../lib/site-content';
+import { isPendingContent } from '../lib/content-display';
 import practicalArtwork from '../assets/brand/practical-guide-mountain-town.png';
 
 const [{ edition }, evergreen] = await Promise.all([
 	getCurrentEdition(),
 	getEvergreenContent(),
 ]);
+const refundGuidanceConfirmed =
+	!isPendingContent(evergreen.cancellationPolicy.status) &&
+	!isPendingContent(edition.data.cancellationSchedule.status);
 ---
 
 <SiteLayout
@@ -33,7 +37,7 @@ const [{ edition }, evergreen] = await Promise.all([
 				Plan your stay with GoSCORP Bulgaria.
 			</p>
 			<p class="practical-hero__note">
-				Demo preview: replace each TODO(confirm) with organizer-approved information before publishing.
+				Travel details for this edition will be shared as they are confirmed.
 			</p>
 			<nav class="topic-nav" aria-label="Practical information topics">
 				<a href="#visa">Visa</a>
@@ -51,13 +55,21 @@ const [{ edition }, evergreen] = await Promise.all([
 			<details id="visa" class="guide__item" open>
 				<summary>Visa guidance</summary>
 				<div class="guide__content">
-					<p class="notice">{evergreen.visa.status}</p>
-					<p>{evergreen.visa.summary}</p>
-					<p>
-						<a href={evergreen.visa.guidanceUrl} target="_blank" rel="noreferrer">
-							Check the official Bulgaria visa guidance
-						</a>
-					</p>
+					{
+						isPendingContent(evergreen.visa.status) ? (
+							<p>Visa guidance will be updated before applications open.</p>
+						) : (
+							<>
+								<p class="notice">{evergreen.visa.status}</p>
+								<p>{evergreen.visa.summary}</p>
+								<p>
+									<a href={evergreen.visa.guidanceUrl} target="_blank" rel="noreferrer">
+										Check the official Bulgaria visa guidance
+									</a>
+								</p>
+							</>
+						)
+					}
 				</div>
 			</details>
 
@@ -71,29 +83,63 @@ const [{ edition }, evergreen] = await Promise.all([
 			<details id="accommodation" class="guide__item">
 				<summary>Accommodation</summary>
 				<div class="guide__content">
-					<p>{edition.data.logistics.accommodation}</p>
-					<p class="notice">{edition.data.logistics.accommodationDetails}</p>
+					{
+						!isPendingContent(edition.data.logistics.accommodation) ||
+						!isPendingContent(edition.data.logistics.accommodationDetails) ? (
+							<>
+								{!isPendingContent(edition.data.logistics.accommodation) && (
+									<p>{edition.data.logistics.accommodation}</p>
+								)}
+								{!isPendingContent(edition.data.logistics.accommodationDetails) && (
+									<p class="notice">{edition.data.logistics.accommodationDetails}</p>
+								)}
+							</>
+						) : (
+							<p>Accommodation details for this edition will be shared soon.</p>
+						)
+					}
 				</div>
 			</details>
 
 			<details id="transport" class="guide__item">
 				<summary>Transport</summary>
 				<div class="guide__content">
-					<p>{edition.data.logistics.transportation}</p>
-					<p class="notice">{edition.data.logistics.transportationDetails}</p>
+					{
+						!isPendingContent(edition.data.logistics.transportation) ||
+						!isPendingContent(edition.data.logistics.transportationDetails) ? (
+							<>
+								{!isPendingContent(edition.data.logistics.transportation) && (
+									<p>{edition.data.logistics.transportation}</p>
+								)}
+								{!isPendingContent(edition.data.logistics.transportationDetails) && (
+									<p class="notice">{edition.data.logistics.transportationDetails}</p>
+								)}
+							</>
+						) : (
+							<p>Transport details for this edition will be shared soon.</p>
+						)
+					}
 				</div>
 			</details>
 
 			<details id="cancellation" class="guide__item">
 				<summary>Cancellation and refunds</summary>
 				<div class="guide__content">
-					<p class="notice">{evergreen.cancellationPolicy.status}</p>
-					<p class="notice">{edition.data.cancellationSchedule.status}</p>
-					<ul>
-						{edition.data.cancellationSchedule.windows.map((window) => (
-							<li>{window.cutoff}: {window.refundPercentage}% refund</li>
-						))}
-					</ul>
+					{
+						refundGuidanceConfirmed ? (
+							<>
+								<p class="notice">{evergreen.cancellationPolicy.status}</p>
+								<p class="notice">{edition.data.cancellationSchedule.status}</p>
+								<ul>
+									{edition.data.cancellationSchedule.windows.map((window) => (
+										<li>{window.cutoff}: {window.refundPercentage}% refund</li>
+									))}
+								</ul>
+							</>
+						) : (
+							<p>Cancellation and refund information for this edition will be shared soon.</p>
+						)
+					}
 				</div>
 			</details>
 		</div>

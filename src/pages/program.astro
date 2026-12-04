@@ -1,49 +1,111 @@
 ---
+import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCurrentEdition } from '../lib/current-edition';
+import { isPendingContent } from '../lib/content-display';
+import plovdivHousePainting from '../assets/cities/plovdiv/plovdiv-01.jpg';
 
 const { edition } = await getCurrentEdition();
-const cities = edition.data.cities.map((city, index) => ({
-	...city,
-	id: `host-city-${index + 1}`,
-}));
+const cities = edition.data.cities
+	.filter((city) => !isPendingContent(city.name))
+	.map((city, index) => ({
+		...city,
+		highlights: city.highlights.filter((highlight) => !isPendingContent(highlight)),
+		id: `host-city-${index + 1}`,
+	}));
+const socialProgram = edition.data.socialProgram.filter(
+	(activity) => !isPendingContent(activity),
+);
 ---
 
 <SiteLayout
 	title="Program"
 	description="Explore the current GoSCORP Bulgaria edition, its host cities, and activities."
 >
-	<header class="page-intro">
-		<h1>{edition.data.title} program</h1>
-		<p>{edition.data.theme}</p>
-		<p>{edition.data.programDates}</p>
+	<header class="program-hero" aria-labelledby="program-title">
+		<Image
+			class="program-hero__artwork"
+			src={plovdivHousePainting}
+			alt=""
+			widths={[320, 480, 540]}
+			sizes="100vw"
+			format="webp"
+			loading="eager"
+		/>
+		<div class="program-hero__tint" aria-hidden="true"></div>
+		<div class="program-hero__content">
+			<p class="program-hero__eyebrow">{edition.data.title}</p>
+			<h1 id="program-title">Program</h1>
+			{!isPendingContent(edition.data.theme) && (
+				<p class="program-hero__theme">{edition.data.theme}</p>
+			)}
+			{!isPendingContent(edition.data.programDates) && (
+				<p class="program-hero__dates">{edition.data.programDates}</p>
+			)}
+		</div>
 	</header>
 
 	<section aria-labelledby="host-cities">
 		<h2 id="host-cities">Host cities</h2>
-		<nav class="city-tabs" aria-label="Jump to a host city">
-			{cities.map((city) => <a href={`#${city.id}`}>{city.name}</a>)}
-		</nav>
-		<div class="card-grid">
-			{cities.map((city) => (
-				<article class="card city-card" id={city.id} aria-labelledby={`${city.id}-title`}>
-					<h3 id={`${city.id}-title`}>{city.name}</h3>
-					<p class="city-card__dates">{city.dates}</p>
-				</article>
-			))}
-		</div>
+		{
+			cities.length > 0 ? (
+				<>
+					<nav class="city-tabs" aria-label="Jump to a host city">
+						{cities.map((city) => <a href={`#${city.id}`}>{city.name}</a>)}
+					</nav>
+					<div class="card-grid">
+						{cities.map((city) => (
+							<details class="card city-card" id={city.id}>
+								<summary class="city-card__summary">
+									<span>
+										<span class="city-card__name">{city.name}</span>
+										{!isPendingContent(city.dates) && (
+											<span class="city-card__dates">{city.dates}</span>
+										)}
+									</span>
+									<span class="city-card__chevron" aria-hidden="true"></span>
+								</summary>
+								<div class="city-card__content">
+									{!isPendingContent(city.description) && <p>{city.description}</p>}
+									{city.highlights.length > 0 && (
+										<>
+											<h3>Program highlights</h3>
+											<ul>
+												{city.highlights.map((highlight) => <li>{highlight}</li>)}
+											</ul>
+										</>
+									)}
+								</div>
+							</details>
+						))}
+					</div>
+				</>
+			) : (
+				<p>Host cities for the {edition.data.year} edition will be announced soon.</p>
+			)
+		}
 	</section>
 
 	<section aria-labelledby="agenda">
 		<h2 id="agenda">Agenda</h2>
-		<p class="notice">{edition.data.agenda}</p>
+		<p class="notice">
+			{isPendingContent(edition.data.agenda)
+				? `Agenda details for the ${edition.data.year} edition will be announced soon.`
+				: edition.data.agenda}
+		</p>
 	</section>
 
 	<section aria-labelledby="social-program">
 		<h2 id="social-program">Social program</h2>
-		<ul>
-			{edition.data.socialProgram.map((activity) => <li>{activity}</li>)}
-		</ul>
+		{
+			socialProgram.length > 0 ? (
+				<ul>
+					{socialProgram.map((activity) => <li>{activity}</li>)}
+				</ul>
+			) : (
+				<p>Social program details for the {edition.data.year} edition will be announced soon.</p>
+			)
+		}
 	</section>
 </SiteLayout>
 
@@ -74,9 +136,184 @@ const cities = edition.data.cities.map((city, index) => ({
 
 	.city-card {
 		scroll-margin-top: 1rem;
+		overflow: hidden;
+		padding: 0;
+		border-color: var(--color-deep-sage);
+		border-radius: 1rem;
+		background: var(--color-forest);
+		color: var(--color-cream);
+		box-shadow: 0 0.5rem 1.5rem rgb(15 35 28 / 7%);
+	}
+
+	.card-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.city-card__summary {
+		display: grid;
+		min-height: 5rem;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 1rem;
+		align-items: center;
+		padding: 1rem;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.city-card__summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.city-card__summary:focus-visible {
+		outline: 3px solid var(--color-gold);
+		outline-offset: -3px;
+	}
+
+	.city-card__name {
+		display: block;
+		color: var(--color-cream);
+		font-size: 1.25rem;
+		font-weight: 700;
+	}
+
+	.city-card__dates {
+		display: block;
+		margin-top: 0.35rem;
+		color: var(--color-gold);
+		font-weight: 600;
+	}
+
+	.city-card__chevron {
+		width: 0.7rem;
+		height: 0.7rem;
+		margin: 0 0.25rem 0.35rem;
+		transform: rotate(45deg);
+		border-right: 2px solid var(--color-cream);
+		border-bottom: 2px solid var(--color-cream);
+		transition: transform 180ms ease;
+	}
+
+	.city-card[open] .city-card__chevron {
+		margin-bottom: 0;
+		transform: rotate(225deg);
+	}
+
+	.city-card__content {
+		padding: 0 1rem 1rem;
+	}
+
+	.city-card__content p {
+		margin-top: 0;
+	}
+
+	.city-card__content h3 {
+		margin-bottom: 0.5rem;
+		color: var(--color-gold);
+	}
+
+	.city-card__content li::marker {
+		color: var(--color-gold);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.city-card__chevron {
+			transition: none;
+		}
+	}
+
+	.city-card__content ul {
+		margin-bottom: 0;
+	}
+
+	.city-card__content li + li {
+		margin-top: 0.4rem;
 	}
 
 	.city-card__dates {
 		margin-bottom: 0;
 	}
+
+	.program-hero {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		width: 100vw;
+		margin: -2rem calc(50% - 50vw) 2rem;
+		padding: clamp(3rem, 8vw, 5.5rem) max(1rem, calc((100vw - 70rem) / 2));
+		overflow: hidden;
+		background-color: var(--color-forest);
+		color: var(--color-cream);
+		text-align: center;
+	}
+
+	.program-hero__artwork,
+	.program-hero__tint {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.program-hero__artwork {
+		object-fit: cover;
+		object-position: center 56%;
+	}
+
+	.program-hero__tint {
+		background: linear-gradient(110deg, rgb(24 54 44 / 64%), rgb(24 54 44 / 50%));
+	}
+
+	.program-hero__content {
+		width: min(100%, 70rem);
+		margin-inline: auto;
+	}
+
+	.program-hero__eyebrow {
+		margin: 0 0 0.5rem;
+		color: var(--color-gold);
+		font-size: 0.9rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.program-hero h1 {
+		max-width: none;
+		margin: 0;
+		color: var(--color-cream);
+		font-size: clamp(2.3rem, 8vw, 4.8rem);
+		letter-spacing: 0.025em;
+		text-transform: uppercase;
+	}
+
+	.program-hero__theme {
+		margin: 0.75rem 0 0;
+		font-size: clamp(1rem, 2vw, 1.25rem);
+	}
+
+	.program-hero__dates {
+		margin: 0.5rem 0 0;
+		font-size: 0.9rem;
+	}
 </style>
+
+<script>
+	function openCityFromHash() {
+		const id = decodeURIComponent(window.location.hash.slice(1));
+		const city = document.getElementById(id);
+		if (city instanceof HTMLDetailsElement) city.open = true;
+	}
+
+	document.addEventListener('click', (event) => {
+		if (!(event.target instanceof Element)) return;
+		const link = event.target.closest<HTMLAnchorElement>('.city-tabs a');
+		if (!link) return;
+		const city = document.querySelector<HTMLDetailsElement>(link.hash);
+		if (city) city.open = true;
+	});
+
+	window.addEventListener('hashchange', openCityFromHash);
+	document.addEventListener('astro:page-load', openCityFromHash);
+	openCityFromHash();
+</script>

@@ -2,15 +2,23 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCurrentEdition } from '../lib/current-edition';
 import { getEvergreenContent } from '../lib/site-content';
+import { isPendingContent } from '../lib/content-display';
 
 const [{ edition }, evergreen] = await Promise.all([
 	getCurrentEdition(),
 	getEvergreenContent(),
 ]);
-const currency = new Intl.NumberFormat('en', {
-	style: 'currency',
-	currency: edition.data.fee.currency,
-});
+const feeAmount = edition.data.fee.amount;
+const feeCurrency = edition.data.fee.currency;
+const feeLabel =
+	typeof feeAmount === 'number' && feeCurrency
+		? new Intl.NumberFormat('en', { style: 'currency', currency: feeCurrency }).format(feeAmount)
+		: undefined;
+const eligibilityConfirmed = !isPendingContent(evergreen.eligibility.status);
+const eligibilityCriteria = evergreen.eligibility.criteria.filter(
+	(criterion) => !isPendingContent(criterion),
+);
+const includedItems = edition.data.fee.includes.filter((item) => !isPendingContent(item));
 ---
 
 <SiteLayout
@@ -24,31 +32,57 @@ const currency = new Intl.NumberFormat('en', {
 
 	<section aria-labelledby="eligibility">
 		<h2 id="eligibility">Eligibility</h2>
-		<p class="notice">{evergreen.eligibility.status}</p>
-		<ul>
-			{evergreen.eligibility.criteria.map((criterion) => <li>{criterion}</li>)}
-		</ul>
+		{
+			eligibilityConfirmed ? (
+				<>
+					<p class="notice">{evergreen.eligibility.status}</p>
+					{eligibilityCriteria.length > 0 ? (
+						<ul>{eligibilityCriteria.map((criterion) => <li>{criterion}</li>)}</ul>
+					) : (
+						<p>Eligibility details for this edition will be shared soon.</p>
+					)}
+				</>
+			) : (
+				<p>Eligibility details for the current edition will be shared soon.</p>
+			)
+		}
 	</section>
 
 	<section aria-labelledby="fee">
 		<h2 id="fee">Fee</h2>
-		<p><strong>{currency.format(edition.data.fee.amount)}</strong></p>
-		<p>Included in the fee:</p>
-		<ul>
-			{edition.data.fee.includes.map((item) => <li>{item}</li>)}
-		</ul>
+		{
+			feeLabel ? (
+				<>
+					<p><strong>{feeLabel}</strong></p>
+					{includedItems.length > 0 && <p>Included in the fee:</p>}
+					{includedItems.length > 0 && (
+						<ul>
+							{includedItems.map((item) => <li>{item}</li>)}
+						</ul>
+					)}
+				</>
+			) : (
+				<p>Fee details for the {edition.data.year} edition will be announced soon.</p>
+			)
+		}
 	</section>
 
-	<section aria-labelledby="living-costs">
-		<h2 id="living-costs">Indicative living costs</h2>
-		<p>Source figures for {edition.data.year}; confirm before relying on them.</p>
-		<ul>
-			{edition.data.livingCosts.map((item) => (
-				<li>{item.item}: {new Intl.NumberFormat('en', {
-					style: 'currency',
-					currency: item.currency,
-				}).format(item.amount)}</li>
-			))}
-		</ul>
-	</section>
+	{
+		edition.data.livingCosts.length > 0 && (
+			<section aria-labelledby="living-costs">
+				<h2 id="living-costs">Indicative living costs</h2>
+				<p>Source figures for {edition.data.year}; confirm before relying on them.</p>
+				<ul>
+					{edition.data.livingCosts.map((item) => (
+						<li>
+							{item.item}: {new Intl.NumberFormat('en', {
+								style: 'currency',
+								currency: item.currency,
+							}).format(item.amount)}
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
 </SiteLayout>

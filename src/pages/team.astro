@@ -1,42 +1,293 @@
 ---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCurrentEdition } from '../lib/current-edition';
+import { isPendingContent } from '../lib/content-display';
+import heroArtwork from '../assets/cities/sofia/sofia-02.jpg';
 
-const { team } = await getCurrentEdition();
-const coreMembers = team.data.members.filter((member) => !member.city);
-const localCities = [
-	...new Set(team.data.members.flatMap((member) => (member.city ? [member.city] : []))),
-];
+const { edition, team } = await getCurrentEdition();
+const cityGalleryAssets = import.meta.glob<{ default: ImageMetadata }>(
+	'/src/assets/cities/**/*.jpg',
+	{ eager: true },
+);
+const members = team.data.members.filter(
+	(member) => !isPendingContent(member.name) && !isPendingContent(member.role),
+);
+const coreMembers = members.filter((member) => !member.city);
+const localTeams = edition.data.cities.flatMap((city, index) => {
+	if (isPendingContent(city.name)) return [];
+
+	const cityMembers = members.filter((member) => member.city === city.name);
+	if (cityMembers.length === 0) return [];
+
+	const photo = city.gallery.find(
+		(candidate) => !isPendingContent(candidate.file) && !isPendingContent(candidate.alt),
+	);
+	let coverPhoto;
+	if (photo) {
+		const source = cityGalleryAssets[`/src/assets/cities/${photo.file}`]?.default;
+		if (!source) throw new Error(`Unknown city gallery image file: ${photo.file}`);
+		coverPhoto = { ...photo, source };
+	}
+
+	return [
+		{
+			id: `team-city-${index + 1}`,
+			name: city.name,
+			members: cityMembers,
+			coverPhoto,
+		},
+	];
+});
 ---
 
 <SiteLayout
 	title="Team"
 	description="Meet the organizing committee for the current GoSCORP Bulgaria edition."
 >
-	<header class="page-intro">
-		<h1>Meet the team</h1>
-		<p>Organizing committee for {team.data.year}</p>
+	<header class="team-hero" aria-labelledby="team-title">
+		<Image
+			class="team-hero__artwork"
+			src={heroArtwork}
+			alt=""
+			widths={[320, 480, 540]}
+			sizes="100vw"
+			format="webp"
+			loading="eager"
+		/>
+		<div class="team-hero__tint" aria-hidden="true"></div>
+		<div class="team-hero__content">
+			<p class="team-hero__eyebrow">Organizing committee · {team.data.year}</p>
+			<h1 id="team-title">Meet the team</h1>
+			<p>Meet the people bringing this GoSCORP Bulgaria edition together.</p>
+		</div>
 	</header>
 
-	<section aria-labelledby="core-team">
-		<h2 id="core-team">Core organizing committee</h2>
-		<ul>
-			{coreMembers.map((member) => (
-				<li><strong>{member.name}</strong> — {member.role}</li>
-			))}
-		</ul>
+	<nav class="team-nav" aria-label="Jump to a team">
+		<a href="#core-team">Core team</a>
+		{localTeams.map((city) => <a href={`#${city.id}`}>{city.name}</a>)}
+	</nav>
+
+	<section class="team-section" aria-labelledby="core-team">
+		<header class="team-section__heading">
+			<p class="team-section__eyebrow">Organizing committee</p>
+			<h2 id="core-team">Core team</h2>
+		</header>
+		{
+			coreMembers.length > 0 ? (
+				<ul class="team-members">
+					{coreMembers.map((member) => (
+						<li class="team-member">
+							<h3>{member.name}</h3>
+							<p class="team-member__role">{member.role}</p>
+						</li>
+					))}
+				</ul>
+			) : (
+				<p>The {team.data.year} organizing committee will be announced soon.</p>
+			)
+		}
 	</section>
 
-	{localCities.map((city) => (
-		<section aria-labelledby={`team-${city.toLowerCase()}`}>
-			<h2 id={`team-${city.toLowerCase()}`}>{city} local team</h2>
-			<ul>
-				{team.data.members
-					.filter((member) => member.city === city)
-					.map((member) => (
-						<li><strong>{member.name}</strong> — {member.role}</li>
-					))}
-			</ul>
-		</section>
-	))}
+	{
+		localTeams.map((city) => (
+			<section id={city.id} class="team-section team-city" aria-labelledby={`${city.id}-title`}>
+				<header class="team-section__heading">
+					<p class="team-section__eyebrow">Local organizing committee</p>
+					<h2 id={`${city.id}-title`}>{city.name}</h2>
+				</header>
+				<div class="team-city__layout">
+					{city.coverPhoto && (
+						<Image
+							class="team-city__image"
+							src={city.coverPhoto.source}
+							alt={city.coverPhoto.alt}
+							width={city.coverPhoto.source.width}
+							height={city.coverPhoto.source.height}
+							format="webp"
+							quality={75}
+							loading="lazy"
+						/>
+					)}
+					<ul class="team-members">
+						{city.members.map((member) => (
+							<li class="team-member">
+								<h3>{member.name}</h3>
+								<p class="team-member__role">{member.role}</p>
+							</li>
+						))}
+					</ul>
+				</div>
+			</section>
+		))
+	}
 </SiteLayout>
+
+<style>
+	.team-hero {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		width: 100vw;
+		margin: -2rem calc(50% - 50vw) 2rem;
+		padding: clamp(3rem, 8vw, 5.5rem) max(1rem, calc((100vw - 70rem) / 2));
+		overflow: hidden;
+		background-color: var(--color-forest);
+		color: var(--color-cream);
+		text-align: center;
+	}
+
+	.team-hero__artwork,
+	.team-hero__tint {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.team-hero__artwork {
+		object-fit: cover;
+		object-position: center 56%;
+	}
+
+	.team-hero__tint {
+		background: linear-gradient(110deg, rgb(24 54 44 / 64%), rgb(24 54 44 / 50%));
+	}
+
+	.team-hero__content {
+		width: min(100%, 70rem);
+		margin-inline: auto;
+	}
+
+	.team-hero__eyebrow,
+	.team-section__eyebrow {
+		margin: 0 0 0.5rem;
+		color: var(--color-gold);
+		font-size: 0.9rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.team-hero h1 {
+		max-width: none;
+		margin: 0;
+		color: var(--color-cream);
+		font-size: clamp(2.3rem, 8vw, 4.8rem);
+		letter-spacing: 0.025em;
+		text-transform: uppercase;
+	}
+
+	.team-hero__content > p:last-child {
+		margin: 0.75rem 0 0;
+		font-size: clamp(1rem, 2vw, 1.25rem);
+	}
+
+	.team-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-block: 1.5rem 2rem;
+	}
+
+	.team-nav a {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		justify-content: center;
+		padding: 0.55rem 1rem;
+		border: 1px solid var(--color-deep-sage);
+		border-radius: 999px;
+		background: var(--color-cream);
+		color: var(--color-forest);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.team-nav a:hover {
+		background: var(--color-sky-mist);
+	}
+
+	.team-section {
+		margin-block: 2rem 3rem;
+		scroll-margin-top: 1rem;
+	}
+
+	.team-section__heading {
+		margin-bottom: 1rem;
+	}
+
+	.team-section__eyebrow {
+		margin-bottom: 0.25rem;
+		color: var(--color-deep-sage);
+		font-size: 0.78rem;
+	}
+
+	.team-section h2 {
+		margin: 0;
+		color: var(--color-forest);
+	}
+
+	.team-members {
+		display: grid;
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.team-member {
+		padding: 1rem 1.15rem;
+		border: 1px solid var(--color-border);
+		border-radius: 1rem;
+		background: #fff;
+		box-shadow: 0 0.35rem 1rem rgb(15 35 28 / 6%);
+	}
+
+	.team-member h3 {
+		margin: 0;
+		color: var(--color-forest);
+		font-size: 1.05rem;
+	}
+
+	.team-member__role {
+		margin: 0.35rem 0 0;
+		color: var(--color-deep-sage);
+		font-size: 0.9rem;
+		font-weight: 650;
+	}
+
+	.team-city {
+		padding: clamp(1rem, 3vw, 1.5rem);
+		border: 1px solid var(--color-border);
+		border-radius: 1.25rem;
+		background: var(--color-sage-wash);
+	}
+
+	.team-city__layout {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.team-city__image {
+		display: block;
+		width: 100%;
+		max-height: 24rem;
+		aspect-ratio: 4 / 3;
+		border-radius: 1rem;
+		object-fit: cover;
+	}
+
+	@media (min-width: 42rem) {
+		.team-members {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.team-city__layout {
+			grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+			align-items: start;
+		}
+	}
+</style>

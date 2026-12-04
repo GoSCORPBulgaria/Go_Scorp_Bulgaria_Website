@@ -5,6 +5,7 @@ import '@fontsource-variable/montserrat/wght.css';
 import '@fontsource/marck-script/index.css';
 import { getEvergreenContent } from '../lib/site-content';
 import goscorpLogo from '../assets/brand/goscorp-bulgaria-logo.png';
+import lionardoMascot from '../assets/brand/mascot-lionardo.png';
 
 interface Props {
 	title: string;
@@ -16,12 +17,12 @@ const { title, description, ogImage = '' } = Astro.props;
 const { organization } = await getEvergreenContent();
 
 const navLinks = [
-	{ label: 'Home', href: '/' },
-	{ label: 'Program', href: '/program/' },
-	{ label: 'Practical Info', href: '/practical-info/' },
-	{ label: 'Apply', href: '/apply/' },
-	{ label: 'Team', href: '/team/' },
-	{ label: 'Contact', href: '/contact/' },
+	{ label: 'Home', href: '/', variant: 'home' },
+	{ label: 'Program', href: '/program/', variant: 'program' },
+	{ label: 'Practical Info', href: '/practical-info/', variant: 'practical-info' },
+	{ label: 'Apply', href: '/apply/', variant: 'apply' },
+	{ label: 'Team', href: '/team/', variant: 'team' },
+	{ label: 'Contact', href: '/contact/', variant: 'contact' },
 ];
 
 const pageTitle = title === organization.name ? title : `${title} | ${organization.name}`;
@@ -47,18 +48,57 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 				<a class="site-name" href="/">
 					<Image src={goscorpLogo} alt={organization.name} width={256} format="webp" />
 				</a>
-				<nav aria-label="Main navigation">
-					<ul>
+				<nav aria-label="Site navigation and social links">
+					<ul class="site-nav__links">
 						{navLinks.map((link) => (
 							<li>
 								<a
+									class:list={['site-nav__link', `site-nav__link--${link.variant}`]}
 									href={link.href}
 									aria-current={Astro.url.pathname === link.href ? 'page' : undefined}
 								>
-									{link.label}
+									<span class="site-nav__label">{link.label}</span>
+									<Image
+										class="site-nav__mascot"
+										src={lionardoMascot}
+										alt=""
+										width={24}
+										format="webp"
+										quality={70}
+									/>
 								</a>
 							</li>
 						))}
+					</ul>
+					<ul class="site-nav__social" aria-label="Social media">
+						<li>
+							<a
+								class="site-nav__social-link"
+								href={organization.instagramUrl}
+								target="_blank"
+								rel="noreferrer"
+								aria-label="Instagram @goscorp_bulgaria"
+							>
+								<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+									<rect x="3" y="3" width="18" height="18" rx="5" />
+									<circle cx="12" cy="12" r="4" />
+									<circle class="site-nav__social-icon-dot" cx="17.5" cy="6.5" r="1" />
+								</svg>
+							</a>
+						</li>
+						<li>
+							<a
+								class="site-nav__social-link"
+								href={organization.linktreeUrl}
+								target="_blank"
+								rel="noreferrer"
+								aria-label="Linktree"
+							>
+								<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+									<path d="M12 20V12M12 12 6 6m6 6 6-6M6 6V3m0 3H3m3 0h3m9 0V3m0 3h-3m3 0h3M12 12l-6 6m6-6 6 6" />
+								</svg>
+							</a>
+						</li>
 					</ul>
 				</nav>
 			</div>
@@ -66,14 +106,6 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 		<main id="main-content" class="site-shell" transition:animate="fade">
 			<slot />
 		</main>
-		<footer class="site-footer">
-			<div class="site-shell footer-links">
-				<a href={organization.instagramUrl} target="_blank" rel="noreferrer">
-					Instagram @goscorp_bulgaria
-				</a>
-				<a href={organization.linktreeUrl} target="_blank" rel="noreferrer">Linktree</a>
-			</div>
-		</footer>
 		<a class="back-to-top" href="#page-top" aria-label="Back to top">
 			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 				<path d="M12 19V5m-7 7 7-7 7 7" />
@@ -109,6 +141,7 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 		--color-forest: #244238;
 		--color-deep-sage: #4d6b61;
 		--color-sage: #688077;
+		--color-sage-wash: #e9eee7;
 		--color-olive: #91955a;
 		--color-sky-mist: #d2ecf9;
 		--color-cream: #f7f5eb;
@@ -182,8 +215,7 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 		margin-inline: auto;
 	}
 
-	.site-header,
-	.site-footer {
+	.site-header {
 		border-block: 1px solid var(--color-border);
 		background: var(--color-cream);
 	}
@@ -205,6 +237,13 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 		display: block;
 		width: 100%;
 		height: auto;
+		transition: transform 200ms ease, filter 200ms ease;
+	}
+
+	.site-name:hover img,
+	.site-name:focus-visible img {
+		transform: translateY(-2px) scale(1.02);
+		filter: drop-shadow(0 0.3rem 0.45rem rgb(15 35 28 / 22%));
 	}
 
 	nav ul {
@@ -222,7 +261,175 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 
 	nav a[aria-current='page'] {
 		font-weight: 700;
-		text-decoration-thickness: 0.14em;
+	}
+
+	.site-header nav ul {
+		gap: 0.4rem;
+	}
+
+	.site-header nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 0.5rem;
+	}
+
+	.site-header nav a {
+		position: relative;
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		padding: 0.45rem 0.85rem;
+		border: 1px solid transparent;
+		border-radius: 999px;
+		background: transparent;
+		color: var(--color-ink);
+		font-size: 0.95rem;
+		font-weight: 650;
+		line-height: 1.2;
+		text-decoration: none;
+		transition:
+			padding 220ms ease,
+			background-color 220ms ease,
+			border-color 220ms ease,
+			color 220ms ease,
+			transform 220ms ease,
+			box-shadow 220ms ease;
+	}
+
+	.site-header nav a:hover,
+	.site-header nav a:focus-visible {
+		padding-right: 2.65rem;
+		transform: translateY(-1px);
+		border-color: var(--nav-accent);
+		background: var(--nav-tint);
+		box-shadow: 0 0.25rem 0.7rem rgb(15 35 28 / 12%);
+		color: var(--nav-text);
+	}
+
+	.site-header nav a[aria-current='page'] {
+		border-color: var(--nav-accent);
+		background: var(--nav-tint);
+		color: var(--nav-text);
+		font-weight: 700;
+	}
+
+	.site-header nav a[aria-current='page']:hover,
+	.site-header nav a[aria-current='page']:focus-visible {
+		background: var(--nav-tint);
+	}
+
+	.site-nav__label {
+		font-size: 1em;
+		transition: font-size 220ms ease, letter-spacing 220ms ease;
+	}
+
+	.site-header nav a:hover .site-nav__label,
+	.site-header nav a:focus-visible .site-nav__label {
+		font-size: 1.05em;
+		letter-spacing: 0.01em;
+	}
+
+	.site-nav__mascot {
+		position: absolute;
+		right: 0.65rem;
+		width: 1.4rem;
+		height: auto;
+		opacity: 0;
+		pointer-events: none;
+		transform: translateX(-0.3rem) rotate(-8deg) scale(0.75);
+		transition: opacity 180ms ease, transform 220ms ease;
+	}
+
+	.site-header nav a:hover .site-nav__mascot,
+	.site-header nav a:focus-visible .site-nav__mascot {
+		opacity: 1;
+		transform: translateX(0) rotate(0) scale(1);
+	}
+
+	.site-nav__link--home {
+		--nav-accent: #244238;
+		--nav-tint: #e7efeb;
+		--nav-text: #244238;
+	}
+
+	.site-nav__link--program {
+		--nav-accent: #4d6b61;
+		--nav-tint: #e7efeb;
+		--nav-text: #385348;
+	}
+
+	.site-nav__link--practical-info {
+		--nav-accent: #6b703c;
+		--nav-tint: #f0f1df;
+		--nav-text: #53572c;
+	}
+
+	.site-header nav .site-nav__link--apply {
+		--nav-accent: #96701f;
+		--nav-tint: #fbf0d7;
+		--nav-text: #6d4e12;
+		border-color: #c69b42;
+		background: #fbf0d7;
+		color: #6d4e12;
+		font-weight: 700;
+	}
+
+	.site-header nav a.site-nav__social-link {
+		--nav-accent: var(--color-deep-sage);
+		--nav-tint: var(--color-forest);
+		--nav-text: var(--color-cream);
+		width: 2.75rem;
+		height: 2.75rem;
+		min-height: 2.75rem;
+		justify-content: center;
+		padding: 0;
+		border-color: var(--color-deep-sage);
+		border-radius: 50%;
+		color: var(--color-forest);
+	}
+
+	.site-header nav a.site-nav__social-link:hover,
+	.site-header nav a.site-nav__social-link:focus-visible {
+		width: 2.75rem;
+		padding: 0;
+		border-color: var(--color-forest);
+		background: var(--color-forest);
+		color: var(--color-cream);
+	}
+
+	.site-nav__social {
+		padding-left: 0.65rem;
+		border-left: 1px solid var(--color-border);
+	}
+
+	.site-nav__social-link svg {
+		display: block;
+		width: 1.3rem;
+		height: 1.3rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.8;
+	}
+
+	.site-nav__social-icon-dot {
+		fill: currentColor;
+		stroke: none;
+	}
+
+	.site-nav__link--team {
+		--nav-accent: #4d6b61;
+		--nav-tint: #e4ede8;
+		--nav-text: #385348;
+	}
+
+	.site-nav__link--contact {
+		--nav-accent: #3b6878;
+		--nav-tint: #e3f0f5;
+		--nav-text: #31576a;
 	}
 
 	main {
@@ -273,16 +480,6 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 	.card h2,
 	.card h3 {
 		margin-top: 0;
-	}
-
-	.site-footer {
-		padding-block: 1.25rem;
-	}
-
-	.footer-links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem 1.5rem;
 	}
 
 	.skip-link {
@@ -343,6 +540,23 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 	@media (prefers-reduced-motion: reduce) {
 		html {
 			scroll-behavior: auto;
+		}
+
+		.site-header nav a,
+		.site-nav__label,
+		.site-nav__mascot,
+		.site-name img {
+			transition: none;
+		}
+
+		.site-header nav a:hover,
+		.site-header nav a:focus-visible {
+			transform: none;
+		}
+
+		.site-name:hover img,
+		.site-name:focus-visible img {
+			transform: none;
 		}
 
 		.back-to-top {

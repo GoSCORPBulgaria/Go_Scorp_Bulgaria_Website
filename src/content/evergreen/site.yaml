@@ -19,7 +19,7 @@ visa:
   summary: Bulgaria is part of the Schengen area; applicants should check official visa requirements.
   guidanceUrl: https://www.mfa.bg/en/services-travel/consular-services/travel-bulgaria/visa-bulgaria
 
-currencyNote: Bulgaria has used the Euro as its national currency since 1 January 2026; old Leva are no longer accepted.
+currencyNote: Bulgaria uses the Euro as its national currency; old Leva are no longer accepted.
 
 cancellationPolicy:
   status: "TODO(confirm): confirm the refund framework is standing policy."

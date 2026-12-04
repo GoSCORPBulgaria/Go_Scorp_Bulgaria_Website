@@ -3,16 +3,31 @@ import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCurrentEdition } from '../lib/current-edition';
 import { getEvergreenContent } from '../lib/site-content';
+import { isPendingContent } from '../lib/content-display';
 import varnaBoats from '../assets/brand/apply-hero-varna-boats.jpg';
 
 const [{ edition }, evergreen] = await Promise.all([
 	getCurrentEdition(),
 	getEvergreenContent(),
 ]);
-const currency = new Intl.NumberFormat('en', {
-	style: 'currency',
-	currency: edition.data.fee.currency,
-});
+const feeAmount = edition.data.fee.amount;
+const feeCurrency = edition.data.fee.currency;
+const feeLabel =
+	typeof feeAmount === 'number' && feeCurrency
+		? new Intl.NumberFormat('en', { style: 'currency', currency: feeCurrency }).format(feeAmount)
+		: undefined;
+const eligibilityConfirmed = !isPendingContent(evergreen.eligibility.status);
+const eligibilityCriteria = evergreen.eligibility.criteria.filter(
+	(criterion) => !isPendingContent(criterion),
+);
+const applicationReady = Boolean(
+	feeLabel &&
+		eligibilityConfirmed &&
+		!isPendingContent(edition.data.cancellationSchedule.status) &&
+		edition.data.applicationData.sheetId &&
+		edition.data.applicationData.relayEndpoint &&
+		!isPendingContent(edition.data.applicationData.dataRetentionNote),
+);
 ---
 
 <SiteLayout
@@ -34,24 +49,43 @@ const currency = new Intl.NumberFormat('en', {
 			<p class="apply-hero__eyebrow">{edition.data.title}</p>
 			<h1>Apply for {edition.data.year}</h1>
 			<p>Review the eligibility and fee details before applying.</p>
-			<a class="apply-hero__action" href="#application-form-heading">Go to the application form</a>
+			{
+				applicationReady ? (
+					<a class="apply-hero__action" href="#application-form-heading">
+						Go to the application form
+					</a>
+				) : (
+					<p>Applications for this edition will open when the details are confirmed.</p>
+				)
+			}
 		</div>
 	</header>
 
 	<div class="apply-summary">
 		<section class="apply-summary__card" aria-labelledby="eligibility-summary">
 			<h2 id="eligibility-summary">Eligibility</h2>
-			<p class="notice">{evergreen.eligibility.status}</p>
-			<ul>
-				{evergreen.eligibility.criteria.map((criterion) => <li>{criterion}</li>)}
-			</ul>
+			{
+				eligibilityConfirmed ? (
+					<>
+						<p class="notice">{evergreen.eligibility.status}</p>
+						{eligibilityCriteria.length > 0 ? (
+							<ul>{eligibilityCriteria.map((criterion) => <li>{criterion}</li>)}</ul>
+						) : (
+							<p>Eligibility details for this edition will be shared soon.</p>
+						)}
+					</>
+				) : (
+					<p>Eligibility details for this edition will be shared soon.</p>
+				)
+			}
 		</section>
 
 		<section class="apply-summary__card" aria-labelledby="fee-summary">
 			<h2 id="fee-summary">Fee</h2>
 			<p>
-				The fee for {edition.data.year} is
-				<strong>{currency.format(edition.data.fee.amount)}</strong>.
+				{feeLabel
+					? `The fee for ${edition.data.year} is ${feeLabel}.`
+					: `Fee details for the ${edition.data.year} edition will be announced soon.`}
 			</p>
 			<p>
 				<a class="apply-summary__action" href="/eligibility-fees/">
@@ -63,30 +97,39 @@ const currency = new Intl.NumberFormat('en', {
 
 	<section class="application-section" aria-labelledby="application-form-heading">
 		<h2 id="application-form-heading">Application form</h2>
-		<p class="notice">
-			Draft application fields — confirm the field list and privacy wording with the organizing
-			committee before opening applications.
-		</p>
-
+		{
+			!applicationReady && (
+				<p class="notice" id="application-form-status">
+					This is a preview of the 2027 application form. Submissions are disabled until its privacy
+					information and Sheet/relay setup are ready.
+				</p>
+			)
+		}
 		<form
 			class="application-form"
 			data-astro-reload
 			name="apply"
-			method="POST"
-			action="/thank-you/"
-			data-netlify="true"
-			netlify-honeypot="bot-field"
+			method={applicationReady ? 'POST' : undefined}
+			action={applicationReady ? '/thank-you/' : undefined}
+			data-netlify={applicationReady ? 'true' : undefined}
+			netlify-honeypot={applicationReady ? 'bot-field' : undefined}
+			aria-describedby={!applicationReady ? 'application-form-status' : undefined}
 		>
-			<input type="hidden" name="form-name" value="apply" />
-			<input type="hidden" name="edition-year" value={edition.data.year} />
+			<input type="hidden" name="form-name" value="apply" disabled={!applicationReady} />
+			<input
+				type="hidden"
+				name="edition-year"
+				value={edition.data.year}
+				disabled={!applicationReady}
+			/>
 			<p hidden>
 				<label>
 					Leave this field empty:
-					<input name="bot-field" />
+					<input name="bot-field" disabled={!applicationReady} />
 				</label>
 			</p>
 
-			<fieldset class="application-form__applicant">
+			<fieldset class="application-form__applicant" disabled={!applicationReady}>
 				<legend>Applicant details</legend>
 				<p>
 					<label for="full-name">Full name</label>
@@ -166,12 +209,12 @@ const currency = new Intl.NumberFormat('en', {
 				</p>
 			</fieldset>
 
-			<fieldset class="application-form__confirmations">
+			<fieldset class="application-form__confirmations" disabled={!applicationReady}>
 				<legend>Confirmations</legend>
 				<p>
 					<input id="fee-understood" name="fee-understood" type="checkbox" value="yes" required />
 					<label for="fee-understood">
-						I understand the fee for this edition is {currency.format(edition.data.fee.amount)}.
+						I understand the fee for this edition is {feeLabel}.
 					</label>
 				</p>
 				<p>
@@ -213,17 +256,16 @@ const currency = new Intl.NumberFormat('en', {
 				</p>
 			</fieldset>
 
-			<p class="application-form__submit"><button type="submit">Submit application</button></p>
+			<p class="application-form__submit">
+				<button type="submit" disabled={!applicationReady}>Submit application</button>
+			</p>
 		</form>
 	</section>
 
 	<section id="privacy" class="privacy-section" aria-labelledby="privacy-heading">
 		<h2 id="privacy-heading">Privacy information</h2>
 		<p class="notice">
-			TODO(confirm): Before opening applications, confirm the privacy notice and consent wording
-			with IFMSA and the organizing committee, including who is responsible for the data, how it
-			will be used, who can access it, and how long it will be retained. Netlify Forms also keeps a
-			copy of submissions; see the project decision record.
+			Privacy information for this edition will be published before applications open.
 		</p>
 	</section>
 </SiteLayout>

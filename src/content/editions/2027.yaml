@@ -1,0 +1,144 @@
+year: 2027
+title: GoSCORP Bulgaria 2027
+theme: Health, Humanity, and Resilience through the Lenses of Disaster Medicine
+  and Human Rights
+editionNumber: 3
+tagline: Pack Your Bags and come to Bulgaria
+subtitle: 3 Cities. Endless Perspectives. One Unforgettable Experience!
+programDates: "TODO(confirm): the published 2027 date ranges conflict: 01-14
+  September and 31 August-13 September."
+programDuration: "2 weeks"
+# City activities are transcribed from the 2026 invitation package and carried forward at the project owner's request.
+cities:
+  - name: Varna
+    dates: "TODO(confirm): verify 2027 Varna dates; the carried-over schedule lists 31 August-3 September."
+    gallery:
+      - file: varna/varna-01.jpg
+        alt: "A domed church illuminated at dusk and framed by trees."
+      - file: varna/varna-02.jpg
+        alt: "Aerial view of Varna's coastline and the Black Sea."
+      - file: varna/varna-03.jpg
+        alt: "Stone gateway and coastal fortification beside turquoise water."
+      - file: varna/varna-04.jpg
+        alt: "Aerial view along Varna's beach and shoreline."
+      - file: varna/varna-05.jpg
+        alt: "Aerial view of waterways and a bridge at twilight."
+    description: >-
+      Enjoy Varna's beaches and lively streets, visit the Varna Archaeological
+      Museum, or explore Aladzha Monastery, described in the invitation as
+      carved into stone.
+    highlights:
+      - "From Response to Prevention: Disaster Risk Reduction in Health"
+      - Human Rights and Ethical Decision-Making in Disaster Medicine
+      - Mental Health in Disasters
+  - name: Plovdiv
+    dates: "TODO(confirm): verify 2027 Plovdiv dates; the carried-over schedule lists 4-8 September."
+    gallery:
+      - file: plovdiv/plovdiv-01.jpg
+        alt: "Colorful traditional houses along a narrow cobbled street."
+      - file: plovdiv/plovdiv-02.jpg
+        alt: "Ancient Roman theatre with Plovdiv's rooftops in the background."
+      - file: plovdiv/plovdiv-03.jpg
+        alt: "Panoramic view of Plovdiv and its ancient theatre from a hillside."
+      - file: plovdiv/plovdiv-04.jpg
+        alt: "Ornate historic house with a curved roofline and garden."
+      - file: plovdiv/plovdiv-05.jpg
+        alt: "Stone monument overlooking Plovdiv and the surrounding hills."
+      - file: plovdiv/plovdiv-06.jpg
+        alt: "City square with a fountain and monumental civic buildings."
+    description: >-
+      Discover the color and music of the Kapana Creative District, then wander
+      the Old Town's cobbled streets and sunlit courtyards. The invitation also
+      lists a historical tour of the Old Town.
+    highlights:
+      - "Water, Sanitation, and Infectious Risk in Forgotten Settlements"
+      - "Refugee Health Simulation: The Border Clinic"
+      - "Preparedness vs Reaction: Preventive disaster medicine"
+  - name: Sofia
+    dates: "TODO(confirm): verify 2027 Sofia dates; the carried-over schedule lists 9-13 September."
+    gallery:
+      - file: sofia/sofia-01.jpg
+        alt: "City tram traveling along a street lined with buildings."
+      - file: sofia/sofia-02.jpg
+        alt: "Alexander Nevsky Cathedral illuminated at night in Sofia."
+      - file: sofia/sofia-03.jpg
+        alt: "Large cultural complex, fountain, and landscaped grounds."
+      - file: sofia/sofia-04.jpg
+        alt: "Historic church surrounded by leafy trees."
+      - file: sofia/sofia-05.jpg
+        alt: "Classical university facade with an inscription in Bulgarian."
+      - file: sofia/sofia-06.jpg
+        alt: "Ivan Vazov National Theatre and fountain in a tree-lined square."
+    description: >-
+      Explore the ancient Serdica archaeological complex, stop at a modern cafe,
+      or head to Vitosha Mountain for a nature escape from the city.
+    highlights:
+      - Emergency Care in Resource-Limited Settings
+      - Early Warning Systems and Health Sector Preparedness
+      - Ethics of Resource Allocation in Crisis
+logistics:
+  accommodation: Accommodation is in student dormitories at each university; any
+    changes are communicated and remain within the amount paid.
+  accommodationDetails: "TODO(confirm): add residence names, addresses, check-in/check-out details, and facilities for 2027."
+  transportation: Travel between cities is by bus or train; public transport is
+    used within cities.
+  transportationDetails: "TODO(confirm): add 2027 arrival guidance, transfer meeting points, and local transport instructions."
+agenda: "TODO(confirm): full daily agenda is not transcribed; selected city
+  highlights carried forward from the 2026 invitation need confirmation."
+socialProgram:
+  - Wine & Paint
+  - Historical tour of Plovdiv's Old Town
+  - Ravadinovo Castle
+  - Rila Monastery
+  - Traditional Bulgarian cuisine
+  - Bear Sanctuary visit
+  - Galleries and museums
+  - Welcome dinners
+  - Opera under the stars
+  - City nightlife
+fee:
+  amount: 400
+  currency: EUR
+  includes:
+    - Accommodation
+    - Transportation
+    - Welcome package
+    - Workshop and session materials
+    - "TODO(confirm): clarify the carried-over source line item 'Boarding (pocket money)'."
+    - Social program (partially)
+livingCosts:
+  - item: Bottle of water (1.5 L)
+    amount: 0.75
+    currency: EUR
+  - item: Bread
+    amount: 0.8
+    currency: EUR
+  - item: Pasta
+    amount: 1.3
+    currency: EUR
+  - item: Chicken fillet (1 kg)
+    amount: 5
+    currency: EUR
+  - item: Meal at an inexpensive restaurant
+    amount: 7.7
+    currency: EUR
+cancellationSchedule:
+  status: "TODO(confirm): confirm these carried-over cutoff dates and terms for the 2027 edition."
+  windows:
+    - cutoff: 14 July 2027
+      refundPercentage: 100
+    - cutoff: 31 July 2027
+      refundPercentage: 50
+    - cutoff: 15 August 2027
+      refundPercentage: 20
+    - cutoff: After 15 August 2027
+      refundPercentage: 0
+    - cutoff: Organizing committee cancellation before the program starts
+      refundPercentage: 100
+    - cutoff: Organizing committee cancellation due to force majeure
+      refundPercentage: 50
+applicationData:
+  sheetId: ""
+  relayEndpoint: ""
+  accessList: []
+  dataRetentionNote: "TODO(confirm): organizing committee to provide the 2027 data-retention note."

@@ -1,8 +1,10 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getEvergreenContent } from '../lib/site-content';
+import { isPendingContent } from '../lib/content-display';
 
 const evergreen = await getEvergreenContent();
+const objectives = evergreen.organization.objectives.filter((item) => !isPendingContent(item));
 ---
 
 <SiteLayout
@@ -11,18 +13,32 @@ const evergreen = await getEvergreenContent();
 >
 	<header class="page-intro">
 		<h1>About GoSCORP Bulgaria</h1>
-		<p>{evergreen.organization.description}</p>
+		{
+			!isPendingContent(evergreen.organization.description) ? (
+				<p>{evergreen.organization.description}</p>
+			) : (
+				<p>Organization details will be shared here soon.</p>
+			)
+		}
 	</header>
 
-	<section aria-labelledby="mission">
-		<h2 id="mission">Mission</h2>
-		<p>{evergreen.organization.mission}</p>
-	</section>
+	{
+		!isPendingContent(evergreen.organization.mission) && (
+			<section aria-labelledby="mission">
+				<h2 id="mission">Mission</h2>
+				<p>{evergreen.organization.mission}</p>
+			</section>
+		)
+	}
 
-	<section aria-labelledby="objectives">
-		<h2 id="objectives">Objectives</h2>
-		<ul>
-			{evergreen.organization.objectives.map((objective) => <li>{objective}</li>)}
-		</ul>
-	</section>
+	{
+		objectives.length > 0 && (
+			<section aria-labelledby="objectives">
+				<h2 id="objectives">Objectives</h2>
+				<ul>
+					{objectives.map((objective) => <li>{objective}</li>)}
+				</ul>
+			</section>
+		)
+	}
 </SiteLayout>

@@ -1,29 +1,327 @@
 ---
+import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCurrentEdition } from '../lib/current-edition';
+import { isPendingContent } from '../lib/content-display';
+import varnaCoastline from '../assets/cities/varna/varna-02.jpg';
 
 const { team } = await getCurrentEdition();
+const contacts = team.data.contacts.filter(
+	(contact) => !isPendingContent(contact.name) && !isPendingContent(contact.role),
+);
 ---
 
 <SiteLayout
 	title="Contact"
-	description="Contact the GoSCORP Bulgaria organizing committee and follow the organization."
+	description="Contact the GoSCORP Bulgaria organizing committee and find emergency information for Bulgaria."
 >
-	<header class="page-intro">
-		<h1>Contact</h1>
-		<p>Current edition organizing committee contact details.</p>
+	<header class="contact-hero" aria-labelledby="contact-title">
+		<Image
+			class="contact-hero__artwork"
+			src={varnaCoastline}
+			alt=""
+			widths={[320, 480, 640, 738]}
+			sizes="100vw"
+			format="webp"
+			loading="eager"
+		/>
+		<div class="contact-hero__tint" aria-hidden="true"></div>
+		<div class="contact-hero__content">
+			<p class="contact-hero__eyebrow">GoSCORP Bulgaria · {team.data.year}</p>
+			<h1 id="contact-title">Get in touch</h1>
+			<p>Questions about the exchange? Contact the GoSCORP team.</p>
+		</div>
 	</header>
 
-	<div class="contact-list">
-		{team.data.contacts.map((contact) => (
-			<article class="card">
-				<h2>{contact.name}</h2>
-				<p>{contact.role}</p>
-				<ul>
-					{contact.emails.map((email) => <li><a href={`mailto:${email}`}>{email}</a></li>)}
-				</ul>
-				<p><a href={`tel:${contact.phone.replaceAll(' ', '')}`}>{contact.phone}</a></p>
-			</article>
-		))}
-	</div>
+	<section class="emergency" aria-labelledby="emergency-title">
+		<div class="emergency__content">
+			<p class="emergency__eyebrow">Emergency services in Bulgaria</p>
+			<h2 id="emergency-title">In an emergency, call 112</h2>
+			<p>
+				112 is free and available 24/7 for urgent situations. Operators can direct your call to
+				ambulance, police, fire, mountain rescue, or maritime services.
+			</p>
+			<p>
+				Tell the operator your name, where you are, what happened, and how many people are injured.
+				Use 112 for emergencies, not general information.
+			</p>
+			<a
+				class="emergency__source"
+				href="https://www.mvr.bg/112"
+				target="_blank"
+				rel="noreferrer"
+			>
+				Official information from Bulgaria's National 112 System
+			</a>
+		</div>
+		<a class="emergency__call" href="tel:112" aria-label="Call emergency services at 112">
+			<span>Call</span>
+			<strong>112</strong>
+		</a>
+	</section>
+
+	<section class="contacts" aria-labelledby="contacts-title">
+		<header class="contacts__heading">
+			<p class="contacts__eyebrow">GoSCORP Bulgaria</p>
+			<h2 id="contacts-title">Contact the team</h2>
+			<p>For questions about the current edition, reach out to a team contact.</p>
+		</header>
+		{
+			contacts.length > 0 ? (
+				<div class="contact-list">
+					{contacts.map((contact) => (
+						<article class="contact-card">
+							<h3>{contact.name}</h3>
+							<p class="contact-card__role">{contact.role}</p>
+							<div class="contact-card__actions">
+								{contact.emails.map((email) => (
+									<a class="contact-action" href={`mailto:${email}`}>
+										{email}
+									</a>
+								))}
+								<a
+									class="contact-action contact-action--phone"
+									href={`tel:${contact.phone.replaceAll(' ', '')}`}
+									aria-label={`Call ${contact.name} at ${contact.phone}`}
+								>
+									Call {contact.phone}
+								</a>
+							</div>
+						</article>
+					))}
+				</div>
+			) : (
+				<p>Contact details for the {team.data.year} committee will be announced soon.</p>
+			)
+		}
+	</section>
 </SiteLayout>
+
+<style>
+	.contact-hero {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		width: 100vw;
+		margin: -2rem calc(50% - 50vw) 2rem;
+		padding: clamp(3rem, 8vw, 5.5rem) max(1rem, calc((100vw - 70rem) / 2));
+		overflow: hidden;
+		background-color: var(--color-forest);
+		color: var(--color-cream);
+		text-align: center;
+	}
+
+	.contact-hero__artwork,
+	.contact-hero__tint {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.contact-hero__artwork {
+		object-fit: cover;
+		object-position: center 58%;
+	}
+
+	.contact-hero__tint {
+		background: linear-gradient(110deg, rgb(24 54 44 / 64%), rgb(24 54 44 / 50%));
+	}
+
+	.contact-hero__content {
+		width: min(100%, 70rem);
+		margin-inline: auto;
+	}
+
+	.contact-hero__eyebrow,
+	.emergency__eyebrow,
+	.contacts__eyebrow {
+		margin: 0 0 0.5rem;
+		color: var(--color-gold);
+		font-size: 0.9rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.contact-hero h1 {
+		max-width: none;
+		margin: 0;
+		color: var(--color-cream);
+		font-size: clamp(2.3rem, 8vw, 4.8rem);
+		letter-spacing: 0.025em;
+		text-transform: uppercase;
+	}
+
+	.contact-hero__content > p:last-child {
+		margin: 0.75rem 0 0;
+		font-size: clamp(1rem, 2vw, 1.25rem);
+	}
+
+	.emergency {
+		display: grid;
+		gap: 1.5rem;
+		align-items: center;
+		margin-block: 2rem 3rem;
+		padding: clamp(1.25rem, 4vw, 2rem);
+		border: 1px solid var(--color-deep-sage);
+		border-radius: 1.25rem;
+		background: var(--color-forest);
+		color: var(--color-cream);
+		box-shadow: 0 0.5rem 1.5rem rgb(15 35 28 / 10%);
+	}
+
+	.emergency__eyebrow {
+		margin-bottom: 0.35rem;
+		color: var(--color-gold);
+	}
+
+	.emergency h2 {
+		margin: 0;
+		color: var(--color-cream);
+	}
+
+	.emergency__content > p:not(.emergency__eyebrow) {
+		max-width: 70ch;
+		margin: 0.75rem 0 0;
+	}
+
+	.emergency__source {
+		display: inline-block;
+		margin-top: 0.75rem;
+		color: var(--color-cream);
+	}
+
+	.emergency__source:hover {
+		color: var(--color-gold);
+	}
+
+	.emergency__call {
+		display: grid;
+		min-height: 5rem;
+		place-content: center;
+		padding: 0.75rem 1.5rem;
+		border: 2px solid var(--color-gold);
+		border-radius: 999px;
+		background: var(--color-gold);
+		color: var(--color-ink);
+		font-weight: 700;
+		line-height: 1.1;
+		text-align: center;
+		text-decoration: none;
+		transition:
+			transform 180ms ease,
+			background-color 180ms ease,
+			box-shadow 180ms ease;
+	}
+
+	.emergency__call span {
+		font-size: 0.8rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.emergency__call strong {
+		font-size: 2rem;
+	}
+
+	.emergency__call:hover,
+	.emergency__call:focus-visible {
+		transform: translateY(-2px);
+		background: var(--color-cream);
+		box-shadow: 0 0.35rem 0.9rem rgb(0 0 0 / 18%);
+	}
+
+	.contacts {
+		margin-block: 2rem 3rem;
+	}
+
+	.contacts__heading {
+		margin-bottom: 1.25rem;
+	}
+
+	.contacts__eyebrow {
+		margin-bottom: 0.25rem;
+		color: var(--color-deep-sage);
+		font-size: 0.78rem;
+	}
+
+	.contacts__heading h2 {
+		margin: 0;
+		color: var(--color-forest);
+	}
+
+	.contacts__heading > p:last-child {
+		margin: 0.5rem 0 0;
+	}
+
+	.contact-list {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.contact-card {
+		padding: clamp(1.15rem, 3vw, 1.5rem);
+		border: 1px solid var(--color-border);
+		border-radius: 1rem;
+		background: #fff;
+		box-shadow: 0 0.35rem 1rem rgb(15 35 28 / 6%);
+	}
+
+	.contact-card h3 {
+		margin: 0;
+		color: var(--color-forest);
+	}
+
+	.contact-card__role {
+		margin: 0.4rem 0 1rem;
+		color: var(--color-deep-sage);
+	}
+
+	.contact-card__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.contact-action {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		padding: 0.55rem 0.85rem;
+		border: 1px solid var(--color-deep-sage);
+		border-radius: 999px;
+		background: var(--color-cream);
+		color: var(--color-forest);
+		font-size: 0.9rem;
+		font-weight: 650;
+		text-decoration: none;
+		overflow-wrap: anywhere;
+	}
+
+	.contact-action:hover {
+		background: var(--color-sky-mist);
+	}
+
+	@media (min-width: 42rem) {
+		.emergency {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+
+		.contact-list {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.emergency__call {
+			transition: none;
+		}
+
+		.emergency__call:hover,
+		.emergency__call:focus-visible {
+			transform: none;
+		}
+	}
+</style>

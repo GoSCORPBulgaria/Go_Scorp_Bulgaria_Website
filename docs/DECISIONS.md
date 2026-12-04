@@ -80,16 +80,17 @@ docs/                 DECISIONS.md, brief, keeper handoff, new-edition checklist
 
 ## 8. Content gaps — do NOT guess these; use `TODO(confirm)` placeholders
 
-1. 2026 dates: cover says 01–14 Sept; agenda says 31 Aug–13 Sept (Varna 31.08–03.09, Plovdiv 04.09–08.09, Sofia 09.09–13.09).
-2. Daily agenda: image-only in the source; not available as text.
+1. 2026 date ranges conflict: the package lists 01–14 Sept on its cover and 31 Aug–13 Sept in its detailed agenda (Varna 31.08–03.09, Plovdiv 04.09–08.09, Sofia 09.09–13.09).
+2. Full daily agenda: image-only in the source; selected city highlights have been transcribed from the invitation screenshots but still need confirmation.
 3. Co-Head name: "Edzhe Ahmed" (team page) vs "Edzhe Berkant" (contact page).
 4. Ambiguous name/role pairings: PR coordinator/assistant (Monica Genkova, Vasilena Tsvetkova); Varna Local coordinator/Assistant (Aleksandra Dimitrova, Nurchin Nazim); Plovdiv Local coordinator/Assistant (Suzana Pandzhurova, Gergana Lambeva).
 5. Fee line item "Boarding (pocket money)": meaning unconfirmed.
 6. Vector logo and brand guide: not available; a transparent raster logo is available for local review. Confirm publication rights before public use.
 7. Bulgarian-language version: not decided (English only for now).
-8. Whether the tagline "Pack Your Bags and come to Bulgaria" is recurring or 2026-only.
-9. Visual design direction: supplied by the project owner for the MVP; use a warm, outdoorsy editorial style with a sage, olive, forest, cream, and gold palette. Use IFMSA.cz's Survival Guide as layout inspiration for a prominent guide header, pill navigation, and rounded disclosure cards; retain GoSCORP's own palette and do not copy its assets or text. Confirm asset rights before public use.
-10. Practical-info details: accommodation addresses, check-in details, arrival guidance, transfer meeting points, and local transport instructions are not supplied; keep them as visible `TODO(confirm)` placeholders.
+8. Resolved for 2027: carry forward the tagline "Pack Your Bags and come to Bulgaria."
+9. Visual design direction: supplied by the project owner for the MVP; use a warm, outdoorsy editorial style with a sage, olive, forest, cream, and gold palette. Use IFMSA.cz's Survival Guide as layout inspiration for a prominent guide header, pill navigation, and rounded disclosure cards; retain GoSCORP's own palette and do not copy its assets or text. The global navigation uses section-accented semantic links styled as buttons, a current-page highlight, and the Lionardo illustration on hover/focus; Instagram and Linktree are accessible icon links in the navbar. Home overview cards link to the host cities, Program, and Team. City disclosures keep their expandable behavior and show a manually controlled photo carousel above the city description and program highlights. Honor reduced-motion preferences. Confirm asset rights before public use.
+10. Practical-info details: accommodation addresses, check-in details, arrival guidance, transfer meeting points, and local transport instructions are not supplied; keep explicit `TODO(confirm)` markers in source data and use neutral pending copy on public pages.
+11. The project owner directed that 2026 campaign information be carried forward to the 2027 edition. Preserve source markers for unresolved 2026 gaps, shift edition dates to 2027 only where their month/day is known, and keep the 2027 application form non-submittable until its privacy and sheet/relay setup is configured.
 
 ## 9. Verify at setup (assumptions to check, not facts)
 

@@ -1,14 +1,34 @@
 ---
+import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCurrentEdition } from '../lib/current-edition';
+import { isPendingContent } from '../lib/content-display';
 import heroArtwork from '../assets/brand/watercolor-mountain-landscape.jpg';
 
 const { edition } = await getCurrentEdition();
-const fee = new Intl.NumberFormat('en', {
-	style: 'currency',
-	currency: edition.data.fee.currency,
-}).format(edition.data.fee.amount);
+const cityGalleryAssets = import.meta.glob<{ default: ImageMetadata }>(
+	'/src/assets/cities/**/*.jpg',
+	{ eager: true },
+);
+const cities = edition.data.cities
+	.filter((city) => !isPendingContent(city.name))
+	.map((city, index) => {
+		const gallery = city.gallery
+			.filter((photo) => !isPendingContent(photo.file) && !isPendingContent(photo.alt))
+			.map((photo) => {
+				const source = cityGalleryAssets[`/src/assets/cities/${photo.file}`]?.default;
+				if (!source) throw new Error(`Unknown city gallery image file: ${photo.file}`);
+				return { ...photo, source };
+			});
+
+		return {
+			...city,
+			gallery,
+			highlights: city.highlights.filter((highlight) => !isPendingContent(highlight)),
+			id: `home-city-${index + 1}`,
+		};
+	});
 ---
 
 <SiteLayout
@@ -27,39 +47,390 @@ const fee = new Intl.NumberFormat('en', {
 		/>
 		<div class="home-hero__inner">
 			<div class="home-hero__card">
-				{edition.data.tagline && <p class="home-hero__tagline">{edition.data.tagline}</p>}
+				{
+					edition.data.tagline && !isPendingContent(edition.data.tagline) && (
+						<p class="home-hero__tagline">{edition.data.tagline}</p>
+					)
+				}
 				<h1 id="home-title">{edition.data.title}</h1>
-				{edition.data.subtitle && <p class="home-hero__subtitle">{edition.data.subtitle}</p>}
-				<p class="home-hero__dates">{edition.data.programDates}</p>
+				{
+					edition.data.subtitle && !isPendingContent(edition.data.subtitle) && (
+						<p class="home-hero__subtitle">{edition.data.subtitle}</p>
+					)
+				}
+				{
+					!isPendingContent(edition.data.programDates) && (
+						<p class="home-hero__dates">{edition.data.programDates}</p>
+					)
+				}
 				<p class="home-hero__cities">
-					{edition.data.cities.map((city) => city.name).join(' · ')}
+					{cities.length > 0
+						? cities.map((city) => city.name).join(' · ')
+						: `Host cities for the ${edition.data.year} edition will be announced soon.`}
 				</p>
 
 				<div class="home-hero__actions">
-					<a class="home-hero__button home-hero__button--primary" href="/apply/">Apply now</a>
+					<a class="home-hero__button home-hero__button--primary" href="/apply/">
+						Application info
+					</a>
 					<a class="home-hero__button home-hero__button--secondary" href="/practical-info/">
 						Practical info
 					</a>
+					<a
+						class="home-hero__button home-hero__button--download"
+						href="https://drive.google.com/uc?export=download&id=1RCZlPqUNMXKulC7oVyZxFjThjPdcZP7A"
+						target="_blank"
+						rel="noreferrer"
+					>
+						Download invitation package
+					</a>
 				</div>
 
-				<div class="home-hero__stats" aria-label="Edition overview">
-					<div class="home-hero__stat">
-						<strong>{edition.data.cities.length}</strong>
-						<span>host cities</span>
-					</div>
-					<div class="home-hero__stat">
-						<strong>{edition.data.programDuration}</strong>
-						<span>program duration</span>
-					</div>
-					<div class="home-hero__stat">
-						<strong>{fee}</strong>
-						<span>program fee</span>
-					</div>
-				</div>
+				<nav class="home-hero__stats" aria-label="Explore program details">
+					{
+						cities.length > 0 && (
+							<a class="home-hero__stat" href="#home-cities">
+								<strong>{cities.length}</strong>
+								<span>host cities</span>
+							</a>
+						)
+					}
+					{
+						!isPendingContent(edition.data.programDuration) && (
+							<a class="home-hero__stat" href="/program/">
+								<strong>{edition.data.programDuration}</strong>
+								<span>program duration</span>
+							</a>
+						)
+					}
+					<a class="home-hero__stat" href="/team/">
+						<strong>Meet the team</strong>
+						<span>Get to know the organizers</span>
+					</a>
+				</nav>
 			</div>
 		</div>
 	</section>
+
+	<section id="home-cities" class="home-cities" aria-labelledby="home-cities-title">
+		<header class="home-cities__header">
+			<p class="home-cities__eyebrow">Explore Bulgaria</p>
+			<h2 id="home-cities-title">Discover the host cities</h2>
+			<p>
+				{cities.length > 0
+					? 'Choose a city to jump to its place in the program.'
+					: `Host city information for the ${edition.data.year} edition will be announced soon.`}
+			</p>
+		</header>
+
+		{
+			cities.length > 0 && (
+				<>
+					<nav class="home-cities__nav" aria-label="Jump to a host city">
+						{cities.map((city) => <a href={`#${city.id}`}>{city.name}</a>)}
+					</nav>
+
+					<div class="home-cities__sections">
+						{cities.map((city) => (
+							<details
+								id={city.id}
+								class="home-city"
+								aria-labelledby={`${city.id}-title`}
+							>
+								<summary class="home-city__summary">
+									<span>
+										<span class="home-city__name" id={`${city.id}-title`}>{city.name}</span>
+										{!isPendingContent(city.dates) && (
+											<span class="home-city__dates">{city.dates}</span>
+										)}
+									</span>
+									<span class="home-city__chevron" aria-hidden="true"></span>
+								</summary>
+								<div class="home-city__content">
+									<div
+										class="city-gallery"
+										data-city-gallery
+										role="group"
+										aria-roledescription="carousel"
+										aria-label={`${city.name} photos`}
+									>
+										<div class="city-gallery__frame">
+											<div class="city-gallery__viewport">
+												<div class="city-gallery__track">
+													{city.gallery.map((photo, index) => (
+														<div
+															class="city-gallery__slide"
+															role="group"
+															aria-roledescription="slide"
+															aria-label={`${index + 1} of ${city.gallery.length}`}
+															aria-hidden={index === 0 ? undefined : 'true'}
+														>
+															<Image
+																src={photo.source}
+																alt={photo.alt}
+																width={photo.source.width}
+																height={photo.source.height}
+																format="webp"
+																quality={75}
+																loading="lazy"
+															/>
+														</div>
+													))}
+												</div>
+											</div>
+											<button
+												class="city-gallery__arrow city-gallery__arrow--previous"
+												type="button"
+												data-gallery-step="previous"
+												aria-label={`Previous ${city.name} photo`}
+											>
+												<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+													<path d="m15 18-6-6 6-6" />
+												</svg>
+											</button>
+											<button
+												class="city-gallery__arrow city-gallery__arrow--next"
+												type="button"
+												data-gallery-step="next"
+												aria-label={`Next ${city.name} photo`}
+											>
+												<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+													<path d="m9 18 6-6-6-6" />
+												</svg>
+											</button>
+										</div>
+										<div class="city-gallery__controls">
+											<div class="city-gallery__indicators">
+												{city.gallery.map((_, index) => (
+													<button
+														class="city-gallery__indicator"
+														type="button"
+														data-gallery-index={index}
+														aria-label={`Show ${city.name} photo ${index + 1}`}
+														aria-pressed={index === 0}
+													></button>
+												))}
+											</div>
+											<span class="city-gallery__position" aria-live="polite" aria-atomic="true">
+												1 / {city.gallery.length}
+											</span>
+										</div>
+									</div>
+									<div>
+										{!isPendingContent(city.description) && (
+											<>
+												<p class="home-city__activities-label">Things to do</p>
+												<p class="home-city__description">{city.description}</p>
+											</>
+										)}
+										{city.highlights.length > 0 && (
+											<>
+												<p class="home-city__highlights-label">Draft program highlights</p>
+												<ul class="home-city__highlights">
+													{city.highlights.map((highlight) => <li>{highlight}</li>)}
+												</ul>
+											</>
+										)}
+									</div>
+								</div>
+							</details>
+						))}
+					</div>
+				</>
+			)
+		}
+	</section>
 </SiteLayout>
+
+<script>
+	const cityDisclosureActions = new WeakMap<HTMLDetailsElement, (open: boolean) => void>();
+
+	function openCityFromHash() {
+		const city = document.getElementById(window.location.hash.slice(1));
+		if (city instanceof HTMLDetailsElement) cityDisclosureActions.get(city)?.(true);
+	}
+
+	function initializeCityDisclosures() {
+		const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+		document.querySelectorAll<HTMLDetailsElement>('.home-city').forEach((city) => {
+			if (city.dataset.disclosureInitialized === 'true') return;
+
+			const summary = city.querySelector('summary');
+			const content = city.querySelector<HTMLElement>('.home-city__content');
+			if (!summary || !content) return;
+
+			const disclosureAnimations = new WeakMap<HTMLDetailsElement, Animation>();
+			let isOpen = city.open;
+
+			const setCityOpen = (open: boolean) => {
+				if (isOpen === open) return;
+
+				const currentHeight = content.getBoundingClientRect().height;
+				const currentStyle = getComputedStyle(content);
+				const currentOpacity = currentHeight === 0 ? 0 : Number.parseFloat(currentStyle.opacity);
+				disclosureAnimations.get(city)?.cancel();
+				isOpen = open;
+				summary.setAttribute('aria-expanded', String(open));
+
+				if (motionPreference.matches) {
+					city.open = open;
+					content.style.removeProperty('height');
+					content.style.removeProperty('padding-block-start');
+					content.style.removeProperty('padding-block-end');
+					content.style.removeProperty('opacity');
+					return;
+				}
+
+				if (open) city.open = true;
+
+				const targetHeight = open ? content.scrollHeight : 0;
+				const startPaddingBlockStart =
+					currentHeight === 0 ? '0px' : currentStyle.paddingBlockStart;
+				const startPaddingBlockEnd =
+					currentHeight === 0 ? '0px' : currentStyle.paddingBlockEnd;
+				content.style.height = `${currentHeight}px`;
+				content.style.paddingBlockStart = startPaddingBlockStart;
+				content.style.paddingBlockEnd = startPaddingBlockEnd;
+				content.style.opacity = String(currentOpacity);
+				void content.offsetHeight;
+
+				const animation = content.animate(
+					open
+						? [
+								{
+									height: `${currentHeight}px`,
+									paddingBlockStart: startPaddingBlockStart,
+									paddingBlockEnd: startPaddingBlockEnd,
+									opacity: currentOpacity,
+								},
+								{
+									height: `${targetHeight}px`,
+									paddingBlockStart: '0.25rem',
+									paddingBlockEnd: '1rem',
+									opacity: 1,
+								},
+							]
+						: [
+								{
+									height: `${currentHeight}px`,
+									paddingBlockStart: startPaddingBlockStart,
+									paddingBlockEnd: startPaddingBlockEnd,
+									opacity: currentOpacity,
+								},
+								{
+									height: '0px',
+									paddingBlockStart: '0px',
+									paddingBlockEnd: '0px',
+									opacity: 0,
+								},
+							],
+					{ duration: 560, easing: 'ease-in-out' },
+				);
+				disclosureAnimations.set(city, animation);
+				animation.onfinish = () => {
+					if (disclosureAnimations.get(city) !== animation) return;
+					city.open = open;
+					content.style.removeProperty('height');
+					content.style.removeProperty('padding-block-start');
+					content.style.removeProperty('padding-block-end');
+					content.style.removeProperty('opacity');
+					disclosureAnimations.delete(city);
+				};
+			};
+
+			cityDisclosureActions.set(city, setCityOpen);
+			summary.setAttribute('aria-expanded', String(city.open));
+			city.addEventListener(
+				'click',
+				(event) => {
+					const target = event.target;
+					const clickedSummary =
+						target === summary || (target instanceof Node && summary.contains(target));
+					const clickedMarker = target === city;
+					if (!clickedSummary && !clickedMarker) return;
+
+					event.preventDefault();
+					setCityOpen(!isOpen);
+				},
+				true,
+			);
+			city.addEventListener('toggle', () => {
+				if (city.open && !isOpen) {
+					city.open = false;
+					setCityOpen(true);
+				}
+			});
+			city.dataset.disclosureInitialized = 'true';
+		});
+	}
+
+	function initializeCityGalleries() {
+		document.querySelectorAll<HTMLElement>('[data-city-gallery]').forEach((gallery) => {
+			if (gallery.dataset.initialized === 'true') return;
+
+			const track = gallery.querySelector<HTMLElement>('.city-gallery__track');
+			const slides = Array.from(gallery.querySelectorAll<HTMLElement>('.city-gallery__slide'));
+			const indicators = Array.from(
+				gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-index]'),
+			);
+			const position = gallery.querySelector<HTMLElement>('.city-gallery__position');
+			if (!track || slides.length === 0 || !position) return;
+
+			let activeIndex = 0;
+			const showSlide = (requestedIndex: number) => {
+				activeIndex = (requestedIndex + slides.length) % slides.length;
+				track.style.transform = `translateX(-${activeIndex * 100}%)`;
+				slides.forEach((slide, index) => {
+					slide.setAttribute('aria-hidden', String(index !== activeIndex));
+				});
+				indicators.forEach((indicator, index) => {
+					const isActive = index === activeIndex;
+					indicator.setAttribute('aria-pressed', String(isActive));
+					indicator.classList.toggle('is-active', isActive);
+				});
+				position.textContent = `${activeIndex + 1} / ${slides.length}`;
+			};
+
+			gallery.addEventListener('click', (event) => {
+				if (!(event.target instanceof Element)) return;
+				const button = event.target.closest<HTMLButtonElement>(
+					'button[data-gallery-step], button[data-gallery-index]',
+				);
+				if (!button || !gallery.contains(button)) return;
+
+				if (button.dataset.galleryIndex !== undefined) {
+					const requestedIndex = Number(button.dataset.galleryIndex);
+					if (Number.isInteger(requestedIndex)) showSlide(requestedIndex);
+				} else if (button.dataset.galleryStep === 'next') {
+					showSlide(activeIndex + 1);
+				} else if (button.dataset.galleryStep === 'previous') {
+					showSlide(activeIndex - 1);
+				}
+			});
+
+			gallery.dataset.initialized = 'true';
+		});
+	}
+
+	document.addEventListener('click', (event) => {
+		if (!(event.target instanceof Element)) return;
+		const link = event.target.closest<HTMLAnchorElement>('.home-cities__nav a');
+		if (!link) return;
+
+		const city = document.getElementById(link.hash.slice(1));
+		if (city instanceof HTMLDetailsElement) cityDisclosureActions.get(city)?.(true);
+	});
+
+	function initializeHomepage() {
+		initializeCityDisclosures();
+		openCityFromHash();
+		initializeCityGalleries();
+	}
+
+	initializeHomepage();
+	document.addEventListener('astro:page-load', initializeHomepage);
+</script>
 
 <style>
 	.home-hero {
@@ -151,12 +522,18 @@ const fee = new Intl.NumberFormat('en', {
 		font-weight: 700;
 		text-align: center;
 		text-decoration: none;
+		transition:
+			background-color 200ms ease,
+			border-color 200ms ease,
+			color 200ms ease,
+			transform 200ms ease,
+			box-shadow 200ms ease;
 	}
 
 	.home-hero__button--primary {
 		border-color: var(--color-gold);
 		background: var(--color-gold);
-		color: var(--color-forest);
+		color: var(--color-ink);
 	}
 
 	.home-hero__button--secondary {
@@ -164,8 +541,40 @@ const fee = new Intl.NumberFormat('en', {
 		color: var(--color-forest);
 	}
 
-	.home-hero__button:hover {
-		filter: brightness(0.94);
+	.home-hero__button--download {
+		background: var(--color-forest);
+		color: var(--color-cream);
+	}
+
+	.home-hero__button--primary:hover,
+	.home-hero__button--primary:focus-visible {
+		transform: translateY(-1px);
+		border-color: var(--color-forest);
+		background: var(--color-forest);
+		box-shadow: 0 0.25rem 0.7rem rgb(15 35 28 / 16%);
+		color: var(--color-cream);
+	}
+
+	.home-hero__button--secondary:hover,
+	.home-hero__button--secondary:focus-visible {
+		transform: translateY(-1px);
+		border-color: #6b703c;
+		background: #f0f1df;
+		box-shadow: 0 0.25rem 0.7rem rgb(15 35 28 / 12%);
+		color: #53572c;
+	}
+
+	.home-hero__button--download:hover,
+	.home-hero__button--download:focus-visible {
+		transform: translateY(-1px);
+		border-color: var(--color-gold);
+		background: var(--color-gold);
+		box-shadow: 0 0.25rem 0.7rem rgb(15 35 28 / 16%);
+		color: var(--color-ink);
+	}
+
+	.home-hero__button:active {
+		transform: translateY(0);
 	}
 
 	.home-hero__stats {
@@ -184,6 +593,21 @@ const fee = new Intl.NumberFormat('en', {
 		border: 1px solid rgb(77 107 97 / 20%);
 		border-radius: 1rem;
 		background: rgb(255 255 255 / 54%);
+		color: var(--color-ink);
+		text-decoration: none;
+		transition:
+			transform 180ms ease,
+			border-color 180ms ease,
+			background-color 180ms ease,
+			box-shadow 180ms ease;
+	}
+
+	.home-hero__stat:hover,
+	.home-hero__stat:focus-visible {
+		transform: translateY(-2px);
+		border-color: var(--color-deep-sage);
+		background: var(--color-cream);
+		box-shadow: 0 0.35rem 0.9rem rgb(15 35 28 / 14%);
 	}
 
 	.home-hero__stat strong {
@@ -197,6 +621,312 @@ const fee = new Intl.NumberFormat('en', {
 		margin-top: 0.25rem;
 		color: var(--color-deep-sage);
 		font-size: 0.82rem;
+	}
+
+	.home-cities {
+		margin-block: clamp(2.5rem, 6vw, 4.5rem);
+	}
+
+	.home-cities__header {
+		max-width: 55ch;
+	}
+
+	.home-cities__eyebrow {
+		margin: 0;
+		color: var(--color-deep-sage);
+		font-size: 0.85rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.home-cities__header h2 {
+		margin: 0.35rem 0 0;
+		color: var(--color-forest);
+	}
+
+	.home-cities__header > p:last-child {
+		margin: 0.65rem 0 0;
+	}
+
+	.home-cities__nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-block: 1.25rem;
+	}
+
+	.home-cities__nav a {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		justify-content: center;
+		padding: 0.55rem 1rem;
+		border: 1px solid var(--color-deep-sage);
+		border-radius: 999px;
+		background: var(--color-cream);
+		color: var(--color-forest);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.home-cities__nav a:hover {
+		background: var(--color-sky-mist);
+	}
+
+	.home-cities__sections {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.home-city {
+		scroll-margin-top: 1rem;
+		border: 1px solid var(--color-deep-sage);
+		border-radius: 1rem;
+		background: var(--color-forest);
+		color: var(--color-cream);
+		box-shadow: 0 0.5rem 1.5rem rgb(15 35 28 / 7%);
+	}
+
+	.home-city__summary {
+		display: grid;
+		min-height: 5rem;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 1rem;
+		align-items: center;
+		padding: clamp(1rem, 3vw, 1.5rem);
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.home-city__summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.home-city__summary:focus-visible {
+		outline: 3px solid var(--color-focus);
+		outline-offset: 3px;
+	}
+
+	.home-city__name {
+		display: block;
+		color: var(--color-cream);
+		font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+		font-weight: 700;
+	}
+
+	.home-city__dates {
+		display: block;
+		margin-top: 0.35rem;
+		color: var(--color-gold);
+		font-weight: 600;
+	}
+
+	.home-city__chevron {
+		width: 0.7rem;
+		height: 0.7rem;
+		margin: 0 0.25rem 0.35rem;
+		transform: rotate(45deg);
+		border-right: 2px solid var(--color-cream);
+		border-bottom: 2px solid var(--color-cream);
+		transition: transform 180ms ease;
+	}
+
+	.home-city[open] .home-city__chevron {
+		margin-bottom: 0;
+		transform: rotate(225deg);
+	}
+
+	.home-city__content {
+		overflow: hidden;
+		padding: 0 clamp(1rem, 3vw, 1.5rem) clamp(1rem, 3vw, 1.5rem);
+	}
+
+	.city-gallery {
+		margin-bottom: 1.5rem;
+	}
+
+	.city-gallery__frame {
+		position: relative;
+		overflow: hidden;
+		aspect-ratio: 16 / 9;
+		border-radius: 0.85rem;
+		background: var(--color-forest);
+	}
+
+	.city-gallery__viewport {
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+	}
+
+	.city-gallery__track {
+		display: flex;
+		width: 100%;
+		height: 100%;
+		transition: transform 320ms ease;
+	}
+
+	.city-gallery__slide {
+		flex: 0 0 100%;
+		min-width: 0;
+		height: 100%;
+		margin: 0;
+	}
+
+	.city-gallery__slide img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.city-gallery__arrow {
+		position: absolute;
+		top: 50%;
+		display: grid;
+		width: 2.75rem;
+		height: 2.75rem;
+		place-items: center;
+		padding: 0;
+		transform: translateY(-50%);
+		border: 1px solid rgb(255 255 255 / 70%);
+		border-radius: 50%;
+		background: rgb(247 245 235 / 92%);
+		box-shadow: 0 0.15rem 0.55rem rgb(0 0 0 / 20%);
+		color: var(--color-forest);
+		cursor: pointer;
+	}
+
+	.city-gallery__arrow:hover,
+	.city-gallery__arrow:focus-visible {
+		background: var(--color-gold);
+		color: var(--color-ink);
+	}
+
+	.city-gallery__arrow--previous {
+		left: 0.75rem;
+	}
+
+	.city-gallery__arrow--next {
+		right: 0.75rem;
+	}
+
+	.city-gallery__arrow svg {
+		width: 1.25rem;
+		height: 1.25rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2;
+	}
+
+	.city-gallery__controls {
+		display: flex;
+		min-height: 2.75rem;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		margin-top: 0.35rem;
+	}
+
+	.city-gallery__indicators {
+		display: flex;
+		align-items: center;
+		gap: 0.1rem;
+	}
+
+	.city-gallery__indicator {
+		display: grid;
+		width: 1.5rem;
+		height: 2.75rem;
+		place-items: center;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		cursor: pointer;
+	}
+
+	.city-gallery__indicator::before {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 999px;
+		background: var(--color-cream);
+		content: '';
+		transition: width 180ms ease, background-color 180ms ease;
+	}
+
+	.city-gallery__indicator[aria-pressed='true']::before {
+		width: 1.15rem;
+		background: var(--color-gold);
+	}
+
+	.city-gallery__position {
+		min-width: 2.5rem;
+		color: var(--color-cream);
+		font-size: 0.85rem;
+		font-variant-numeric: tabular-nums;
+		text-align: center;
+	}
+
+	.home-city__activities-label,
+	.home-city__highlights-label {
+		margin: 0;
+		color: var(--color-gold);
+		font-weight: 700;
+	}
+
+	.home-city__description {
+		margin-block: 0.5rem 1rem;
+		color: var(--color-cream);
+		line-height: 1.7;
+	}
+
+	.home-city__highlights-label {
+		margin-top: 1rem;
+	}
+
+	.home-city__highlights {
+		display: grid;
+		gap: 0.75rem;
+		margin-block: 0.75rem 0;
+		padding-left: 1.25rem;
+	}
+
+	.home-city__highlights li::marker {
+		color: var(--color-gold);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.city-gallery__track,
+		.city-gallery__indicator::before {
+			transition: none;
+		}
+
+		.home-hero__stat {
+			transition: none;
+		}
+
+		.home-hero__stat:hover,
+		.home-hero__stat:focus-visible {
+			transform: none;
+			box-shadow: none;
+		}
+
+		.home-hero__button {
+			transition: none;
+		}
+
+		.home-hero__button:hover,
+		.home-hero__button:focus-visible {
+			transform: none;
+			box-shadow: none;
+		}
+
+		.home-city__chevron {
+			transition: none;
+		}
 	}
 
 	@media (max-width: 47.99rem) {
@@ -216,5 +946,6 @@ const fee = new Intl.NumberFormat('en', {
 		.home-hero__stat {
 			padding: 0.65rem 0.5rem;
 		}
+
 	}
 </style>

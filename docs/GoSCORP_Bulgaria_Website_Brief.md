@@ -38,7 +38,7 @@ Because this is the org's first website and needs to serve every future edition,
 
 ## 4. Known Gaps / Confirm Before Building
 
-1. **Date inconsistency (📅 2026):** the invitation package cover states 01–14 September 2026, but the detailed agenda gives 31 August–13 September 2026 (Varna 31.08–03.09, Plovdiv 04.09–08.09, Sofia 09.09–13.09). Confirm the correct dates.
+1. **Date inconsistency (📅 2026):** the invitation package contains conflicting ranges: 01–14 September 2026 on the cover and 31 August–13 September 2026 in the detailed agenda (Varna 31.08–03.09, Plovdiv 04.09–08.09, Sofia 09.09–13.09). Confirm the correct dates.
 2. **Day-by-day agenda content (📅 2026):** the "Agenda" pages in the invitation package are image-only — no extractable schedule text. Get this from the OC directly, or transcribe it from the design file.
 3. **Co-Head name discrepancy (📅 2026):** listed as "Edzhe Ahmed" on the team page and "Edzhe Berkant" on the contact page — likely the same person, confirm correct name.
 4. **Ambiguous name/role pairings (📅 2026):** a few team-page name/role pairs weren't reliably matchable from the source layout — see Section 6.5, flagged inline.

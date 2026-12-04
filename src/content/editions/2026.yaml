@@ -5,16 +5,77 @@ theme: Health, Humanity, and Resilience through the Lenses of Disaster Medicine
   and Human Rights
 tagline: Pack Your Bags and come to Bulgaria
 subtitle: 3 Cities. Endless Perspectives. One Unforgettable Experience!
-programDates: "TODO(confirm): the invitation cover says 01-14 September 2026;
-  the detailed schedule says 31 August-13 September 2026."
-programDuration: "TODO(confirm): confirm program duration because the source dates conflict."
+programDates: "TODO(confirm): the published 2026 date ranges conflict: 01-14
+  September and 31 August-13 September."
+programDuration: "2 weeks"
+# City activities are transcribed from pages 9 and 14 of the invitation package.
 cities:
   - name: Varna
-    dates: "TODO(confirm): source schedule says 31 August-3 September 2026."
+    dates: "TODO(confirm): verify Varna dates; the source lists 31 August-3 September 2026."
+    gallery:
+      - file: varna/varna-01.jpg
+        alt: "A domed church illuminated at dusk and framed by trees."
+      - file: varna/varna-02.jpg
+        alt: "Aerial view of Varna's coastline and the Black Sea."
+      - file: varna/varna-03.jpg
+        alt: "Stone gateway and coastal fortification beside turquoise water."
+      - file: varna/varna-04.jpg
+        alt: "Aerial view along Varna's beach and shoreline."
+      - file: varna/varna-05.jpg
+        alt: "Aerial view of waterways and a bridge at twilight."
+    description: >-
+      Enjoy Varna's beaches and lively streets, visit the Varna Archaeological
+      Museum, or explore Aladzha Monastery, described in the invitation as
+      carved into stone.
+    highlights:
+      - "From Response to Prevention: Disaster Risk Reduction in Health"
+      - Human Rights and Ethical Decision-Making in Disaster Medicine
+      - Mental Health in Disasters
   - name: Plovdiv
-    dates: "TODO(confirm): source schedule says 4-8 September 2026."
+    dates: "TODO(confirm): verify Plovdiv dates; the source lists 4-8 September 2026."
+    gallery:
+      - file: plovdiv/plovdiv-01.jpg
+        alt: "Colorful traditional houses along a narrow cobbled street."
+      - file: plovdiv/plovdiv-02.jpg
+        alt: "Ancient Roman theatre with Plovdiv's rooftops in the background."
+      - file: plovdiv/plovdiv-03.jpg
+        alt: "Panoramic view of Plovdiv and its ancient theatre from a hillside."
+      - file: plovdiv/plovdiv-04.jpg
+        alt: "Ornate historic house with a curved roofline and garden."
+      - file: plovdiv/plovdiv-05.jpg
+        alt: "Stone monument overlooking Plovdiv and the surrounding hills."
+      - file: plovdiv/plovdiv-06.jpg
+        alt: "City square with a fountain and monumental civic buildings."
+    description: >-
+      Discover the color and music of the Kapana Creative District, then wander
+      the Old Town's cobbled streets and sunlit courtyards. The invitation also
+      lists a historical tour of the Old Town.
+    highlights:
+      - "Water, Sanitation, and Infectious Risk in Forgotten Settlements"
+      - "Refugee Health Simulation: The Border Clinic"
+      - "Preparedness vs Reaction: Preventive disaster medicine"
   - name: Sofia
-    dates: "TODO(confirm): source schedule says 9-13 September 2026."
+    dates: "TODO(confirm): verify Sofia dates; the source lists 9-13 September 2026."
+    gallery:
+      - file: sofia/sofia-01.jpg
+        alt: "City tram traveling along a street lined with buildings."
+      - file: sofia/sofia-02.jpg
+        alt: "Alexander Nevsky Cathedral illuminated at night in Sofia."
+      - file: sofia/sofia-03.jpg
+        alt: "Large cultural complex, fountain, and landscaped grounds."
+      - file: sofia/sofia-04.jpg
+        alt: "Historic church surrounded by leafy trees."
+      - file: sofia/sofia-05.jpg
+        alt: "Classical university facade with an inscription in Bulgarian."
+      - file: sofia/sofia-06.jpg
+        alt: "Ivan Vazov National Theatre and fountain in a tree-lined square."
+    description: >-
+      Explore the ancient Serdica archaeological complex, stop at a modern cafe,
+      or head to Vitosha Mountain for a nature escape from the city.
+    highlights:
+      - Emergency Care in Resource-Limited Settings
+      - Early Warning Systems and Health Sector Preparedness
+      - Ethics of Resource Allocation in Crisis
 logistics:
   accommodation: Accommodation is in student dormitories at each university; any
     changes are communicated and remain within the amount paid.
@@ -24,8 +85,8 @@ logistics:
     used within cities.
   transportationDetails: "TODO(confirm): add arrival guidance, transfer meeting
     points, and local transport instructions for the demo."
-agenda: "TODO(confirm): daily agenda is image-only in the source; request text
-  from the organizing committee or transcribe it."
+agenda: "TODO(confirm): full daily agenda is not transcribed; selected city
+  highlights are taken from invitation screenshots and need confirmation."
 socialProgram:
   - Wine & Paint
   - Historical tour of Plovdiv's Old Town
