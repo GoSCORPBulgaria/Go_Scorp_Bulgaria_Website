@@ -1,0 +1,218 @@
+backend:
+  name: github
+  repo: GoSCORPBulgaria/Go_Scorp_Bulgaria_Website
+  branch: main
+  base_url: https://YOUR_NETLIFY_SITE.netlify.app
+  auth_endpoint: api/auth
+
+local_backend: true
+
+media_folder: public/images
+public_folder: /images
+
+collections:
+  - name: evergreen
+    label: Evergreen information
+    files:
+      - name: site
+        label: Organization and practical information
+        file: src/content/evergreen/site.yaml
+        fields:
+          - label: Organization
+            name: organization
+            widget: object
+            fields:
+              - { label: Name, name: name, widget: string, hint: "Organization name shown throughout the website." }
+              - { label: Description, name: description, widget: text, hint: "Use TODO(confirm) until the recurring description is approved." }
+              - { label: Mission, name: mission, widget: text, hint: "The standing mission, not a single-edition theme." }
+              - label: Objectives
+                name: objectives
+                widget: list
+                min: 1
+                field: { label: Objective, name: objective, widget: string }
+              - { label: Instagram URL, name: instagramUrl, widget: string }
+              - { label: Linktree URL, name: linktreeUrl, widget: string }
+          - label: Eligibility
+            name: eligibility
+            widget: object
+            fields:
+              - { label: Status, name: status, widget: string, hint: "Use TODO(confirm) if the standing policy is not confirmed." }
+              - label: Criteria
+                name: criteria
+                widget: list
+                min: 1
+                field: { label: Criterion, name: criterion, widget: string }
+          - label: Visa information
+            name: visa
+            widget: object
+            fields:
+              - { label: Status, name: status, widget: string }
+              - { label: Summary, name: summary, widget: text }
+              - { label: Official guidance URL, name: guidanceUrl, widget: string }
+          - { label: Currency note, name: currencyNote, widget: text }
+          - label: Cancellation policy
+            name: cancellationPolicy
+            widget: object
+            fields:
+              - { label: Status, name: status, widget: string, hint: "Use TODO(confirm) until the standing refund policy is approved." }
+              - label: Refund terms
+                name: refundTerms
+                widget: list
+                min: 1
+                fields:
+                  - { label: Condition, name: condition, widget: string }
+                  - { label: Refund percentage, name: refundPercentage, widget: number, value_type: float, min: 0, max: 100 }
+
+  - name: editions
+    label: Editions
+    folder: src/content/editions
+    create: true
+    extension: yaml
+    format: yaml
+    slug: "{{year}}"
+    summary: "{{year}} — {{title}}"
+    fields:
+      - { label: Year, name: year, widget: number, value_type: int, hint: "Four-digit edition year." }
+      - { label: Edition title, name: title, widget: string }
+      - { label: Edition number, name: editionNumber, widget: number, value_type: int, min: 1 }
+      - { label: Theme, name: theme, widget: string, hint: "Use TODO(confirm) when the theme is not confirmed." }
+      - { label: Program dates, name: programDates, widget: string, hint: "Do not guess dates; keep TODO(confirm) visible where dates conflict." }
+      - label: Cities
+        name: cities
+        widget: list
+        min: 1
+        fields:
+          - { label: City, name: name, widget: string }
+          - { label: Dates, name: dates, widget: string }
+      - label: Logistics
+        name: logistics
+        widget: object
+        fields:
+          - { label: Accommodation, name: accommodation, widget: text }
+          - { label: Transportation, name: transportation, widget: text }
+      - { label: Agenda, name: agenda, widget: text, hint: "Keep TODO(confirm) if the agenda is not available as text." }
+      - label: Social program
+        name: socialProgram
+        widget: list
+        field: { label: Activity, name: activity, widget: string }
+      - label: Fee
+        name: fee
+        widget: object
+        fields:
+          - { label: Amount, name: amount, widget: number, value_type: float, min: 0 }
+          - { label: Currency (3-letter code), name: currency, widget: string }
+          - label: Included items
+            name: includes
+            widget: list
+            min: 1
+            field: { label: Item, name: item, widget: string }
+      - label: Living costs
+        name: livingCosts
+        widget: list
+        fields:
+          - { label: Item, name: item, widget: string }
+          - { label: Amount, name: amount, widget: number, value_type: float, min: 0 }
+          - { label: Currency (3-letter code), name: currency, widget: string }
+      - label: Cancellation schedule
+        name: cancellationSchedule
+        widget: object
+        fields:
+          - { label: Status, name: status, widget: string, hint: "Use TODO(confirm) until dates and terms are approved." }
+          - label: Refund windows
+            name: windows
+            widget: list
+            fields:
+              - { label: Cutoff, name: cutoff, widget: string }
+              - { label: Refund percentage, name: refundPercentage, widget: number, value_type: float, min: 0, max: 100 }
+      - label: Application data
+        name: applicationData
+        widget: object
+        fields:
+          - { label: Sheet ID, name: sheetId, widget: string, hint: "Private setup detail. Do not put credentials or secrets here." }
+          - { label: Relay endpoint, name: relayEndpoint, widget: string, hint: "Use the approved endpoint; never include a secret." }
+          - label: Sheet access list
+            name: accessList
+            widget: list
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Email, name: email, widget: string }
+              - { label: Role, name: role, widget: string }
+          - { label: Data retention note, name: dataRetentionNote, widget: text, hint: "Record the organizing committee's retention decision." }
+
+  - name: team
+    label: Teams
+    folder: src/content/team
+    create: true
+    extension: yaml
+    format: yaml
+    slug: "{{year}}"
+    summary: "{{year}} team"
+    fields:
+      - { label: Year, name: year, widget: number, value_type: int }
+      - label: Team members
+        name: members
+        widget: list
+        min: 1
+        fields:
+          - { label: Name, name: name, widget: string, hint: "Use TODO(confirm) if a name or role is ambiguous." }
+          - { label: Role, name: role, widget: string }
+          - { label: City, name: city, widget: string, required: false }
+      - label: Contacts
+        name: contacts
+        widget: list
+        fields:
+          - { label: Name, name: name, widget: string }
+          - { label: Role, name: role, widget: string }
+          - label: Email addresses
+            name: emails
+            widget: list
+            min: 1
+            field: { label: Email, name: email, widget: string }
+          - { label: Phone, name: phone, widget: string }
+
+  - name: pastEditions
+    label: Past editions
+    folder: src/content/past-editions
+    create: true
+    extension: yaml
+    format: yaml
+    slug: "{{year}}"
+    summary: "{{year}} — {{theme}}"
+    fields:
+      - { label: Year, name: year, widget: number, value_type: int }
+      - { label: Theme, name: theme, widget: string }
+      - label: Cities
+        name: cities
+        widget: list
+        field: { label: City, name: city, widget: string }
+      - { label: Summary, name: summary, widget: text }
+      - { label: Image alt text, name: imageAlt, widget: string, hint: "Describe the image for visitors using screen readers." }
+
+  - name: settings
+    label: Site settings
+    files:
+      - name: settings
+        label: Current edition
+        file: src/content/settings/settings.yaml
+        fields:
+          - { label: Current edition year, name: currentEdition, widget: string, pattern: ["^\\d{4}$", "Enter a four-digit year, such as 2026."], hint: "Select an edition with matching edition and team files." }
+
+  - name: admins
+    label: CMS access list
+    files:
+      - name: admins
+        label: Approved editors
+        file: src/content/admins/admins.yaml
+        fields:
+          - label: People allowed to edit the site
+            name: admins
+            widget: list
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Email, name: email, widget: string, hint: "Use a real email only after the owner has approved access." }
+              - label: Role
+                name: role
+                widget: select
+                options:
+                  - { label: Administrator, value: admin }
+                  - { label: Editor, value: editor }
