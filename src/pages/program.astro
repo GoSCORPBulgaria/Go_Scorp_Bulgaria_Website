@@ -3,6 +3,10 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCurrentEdition } from '../lib/current-edition';
 
 const { edition } = await getCurrentEdition();
+const cities = edition.data.cities.map((city, index) => ({
+	...city,
+	id: `host-city-${index + 1}`,
+}));
 ---
 
 <SiteLayout
@@ -17,11 +21,14 @@ const { edition } = await getCurrentEdition();
 
 	<section aria-labelledby="host-cities">
 		<h2 id="host-cities">Host cities</h2>
+		<nav class="city-tabs" aria-label="Jump to a host city">
+			{cities.map((city) => <a href={`#${city.id}`}>{city.name}</a>)}
+		</nav>
 		<div class="card-grid">
-			{edition.data.cities.map((city) => (
-				<article class="card">
-					<h3>{city.name}</h3>
-					<p>{city.dates}</p>
+			{cities.map((city) => (
+				<article class="card city-card" id={city.id} aria-labelledby={`${city.id}-title`}>
+					<h3 id={`${city.id}-title`}>{city.name}</h3>
+					<p class="city-card__dates">{city.dates}</p>
 				</article>
 			))}
 		</div>
@@ -39,3 +46,37 @@ const { edition } = await getCurrentEdition();
 		</ul>
 	</section>
 </SiteLayout>
+
+<style>
+	.city-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-block: 1rem;
+	}
+
+	.city-tabs a {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		padding: 0.5rem 1rem;
+		border: 1px solid var(--color-deep-sage);
+		border-radius: 999px;
+		background: var(--color-cream);
+		color: var(--color-forest);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.city-tabs a:hover {
+		background: var(--color-sky-mist);
+	}
+
+	.city-card {
+		scroll-margin-top: 1rem;
+	}
+
+	.city-card__dates {
+		margin-bottom: 0;
+	}
+</style>
