@@ -44,7 +44,10 @@ const editions = defineCollection({
 		title: z.string().min(1),
 		editionNumber: z.number().int().positive(),
 		theme: z.string().min(1),
+		tagline: z.string().min(1).optional(),
+		subtitle: z.string().min(1).optional(),
 		programDates: z.string().min(1),
+		programDuration: z.string().min(1),
 		cities: z
 			.array(
 				z.object({

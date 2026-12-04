@@ -1,8 +1,13 @@
 year: 2026
 title: GoSCORP Bulgaria 2026
 editionNumber: 2
-theme: Health, Humanity, and Resilience through the Lenses of Disaster Medicine and Human Rights
-programDates: "TODO(confirm): the invitation cover says 01-14 September 2026; the detailed schedule says 31 August-13 September 2026."
+theme: Health, Humanity, and Resilience through the Lenses of Disaster Medicine
+  and Human Rights
+tagline: Pack Your Bags and come to Bulgaria
+subtitle: 3 Cities. Endless Perspectives. One Unforgettable Experience!
+programDates: "TODO(confirm): the invitation cover says 01-14 September 2026;
+  the detailed schedule says 31 August-13 September 2026."
+programDuration: "TODO(confirm): confirm program duration because the source dates conflict."
 cities:
   - name: Varna
     dates: "TODO(confirm): source schedule says 31 August-3 September 2026."
@@ -11,9 +16,12 @@ cities:
   - name: Sofia
     dates: "TODO(confirm): source schedule says 9-13 September 2026."
 logistics:
-  accommodation: Accommodation is in student dormitories at each university; any changes are communicated and remain within the amount paid.
-  transportation: Travel between cities is by bus or train; public transport is used within cities.
-agenda: "TODO(confirm): daily agenda is image-only in the source; request text from the organizing committee or transcribe it."
+  accommodation: Accommodation is in student dormitories at each university; any
+    changes are communicated and remain within the amount paid.
+  transportation: Travel between cities is by bus or train; public transport is
+    used within cities.
+agenda: "TODO(confirm): daily agenda is image-only in the source; request text
+  from the organizing committee or transcribe it."
 socialProgram:
   - Wine & Paint
   - Historical tour of Plovdiv's Old Town
@@ -67,10 +75,11 @@ cancellationSchedule:
     - cutoff: Organizing committee cancellation due to force majeure
       refundPercentage: 50
 applicationData:
-  sheetId: ""
-  relayEndpoint: ""
+  sheetId: test
+  relayEndpoint: test
   accessList:
     - name: TODO(confirm)
       email: editor@example.invalid
       role: TODO(confirm)
-  dataRetentionNote: "TODO(confirm): organizing committee to provide the 2026 data-retention note."
+  dataRetentionNote: "TODO(confirm): organizing committee to provide the 2026
+    data-retention note."

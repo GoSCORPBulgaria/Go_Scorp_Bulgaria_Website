@@ -76,7 +76,10 @@ collections:
       - { label: Edition title, name: title, widget: string }
       - { label: Edition number, name: editionNumber, widget: number, value_type: int, min: 1 }
       - { label: Theme, name: theme, widget: string, hint: "Use TODO(confirm) when the theme is not confirmed." }
+      - { label: Tagline, name: tagline, widget: string, required: false, hint: "Optional edition-specific tagline; do not assume it recurs next year." }
+      - { label: Subtitle, name: subtitle, widget: string, required: false }
       - { label: Program dates, name: programDates, widget: string, hint: "Do not guess dates; keep TODO(confirm) visible where dates conflict." }
+      - { label: Program duration, name: programDuration, widget: string, hint: "Use TODO(confirm) until the number of days is verified." }
       - label: Cities
         name: cities
         widget: list

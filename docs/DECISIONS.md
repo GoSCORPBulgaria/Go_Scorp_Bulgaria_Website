@@ -85,10 +85,10 @@ docs/                 DECISIONS.md, brief, keeper handoff, new-edition checklist
 3. Co-Head name: "Edzhe Ahmed" (team page) vs "Edzhe Berkant" (contact page).
 4. Ambiguous name/role pairings: PR coordinator/assistant (Monica Genkova, Vasilena Tsvetkova); Varna Local coordinator/Assistant (Aleksandra Dimitrova, Nurchin Nazim); Plovdiv Local coordinator/Assistant (Suzana Pandzhurova, Gergana Lambeva).
 5. Fee line item "Boarding (pocket money)": meaning unconfirmed.
-6. Vector logo and brand guide: not available (only a flattened cover image).
+6. Vector logo and brand guide: not available; a transparent raster logo is available for local review. Confirm publication rights before public use.
 7. Bulgarian-language version: not decided (English only for now).
 8. Whether the tagline "Pack Your Bags and come to Bulgaria" is recurring or 2026-only.
-9. Visual design direction: to be supplied separately. Build an unstyled/neutral baseline only until then.
+9. Visual design direction: supplied by the project owner for the MVP; use a warm, outdoorsy editorial style with a sage, olive, forest, cream, and gold palette. Confirm asset rights before public use.
 
 ## 9. Verify at setup (assumptions to check, not facts)
 

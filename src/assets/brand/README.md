@@ -1,0 +1,13 @@
+# Assets extracted from the 2026 invitation package
+
+Source: `Go_SCORP_Bulgaria_2026_invitation_package.pdf` (made in Canva). Resolution is limited to what is embedded in the PDF; request originals from the organizing committee for production use.
+
+`goscorp-bulgaria-logo.png` is a transparent PNG provided for local design review. Confirm publication rights before deploying it publicly.
+
+Before using publicly, confirm with the organizing committee:
+- rights to the paintings, watercolour and stock-style images (they may be third-party or Canva assets);
+- permission to publish the dorm room photos.
+
+Not included: team headshots (small, and personal photos need consent before publishing) and the QR code.
+
+The three `agenda-*` files are screenshots of the agenda tables. Their text still has to be transcribed into the edition data (and the 31 Aug vs 1 Sept date question is still open).
