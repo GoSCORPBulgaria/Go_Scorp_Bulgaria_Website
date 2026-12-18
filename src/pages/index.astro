@@ -16,15 +16,16 @@ const cities = edition.data.cities
 	.map((city, index) => {
 		const gallery = city.gallery
 			.filter((photo) => !isPendingContent(photo.file) && !isPendingContent(photo.alt))
-			.map((photo) => {
+			.map((photo, photoIndex) => {
 				const source = cityGalleryAssets[`/src/assets/cities/${photo.file}`]?.default;
 				if (!source) throw new Error(`Unknown city gallery image file: ${photo.file}`);
-				return { ...photo, source };
+				return { ...photo, source, photoIndex };
 			});
 
 		return {
 			...city,
 			gallery,
+			dataIndex: index,
 			highlights: city.highlights.filter((highlight) => !isPendingContent(highlight)),
 			id: `home-city-${index + 1}`,
 		};
@@ -49,32 +50,60 @@ const cities = edition.data.cities
 			<div class="home-hero__card">
 				{
 					edition.data.tagline && !isPendingContent(edition.data.tagline) && (
-						<p class="home-hero__tagline">{edition.data.tagline}</p>
+						<p
+							class="home-hero__tagline"
+							data-i18n="edition.tagline"
+							data-i18n-en={edition.data.tagline}
+						>{edition.data.tagline}</p>
 					)
 				}
 				<h1 id="home-title">{edition.data.title}</h1>
 				{
 					edition.data.subtitle && !isPendingContent(edition.data.subtitle) && (
-						<p class="home-hero__subtitle">{edition.data.subtitle}</p>
+						<p
+							class="home-hero__subtitle"
+							data-i18n="edition.subtitle"
+							data-i18n-en={edition.data.subtitle}
+						>{edition.data.subtitle}</p>
 					)
 				}
 				{
 					!isPendingContent(edition.data.programDates) && (
-						<p class="home-hero__dates">{edition.data.programDates}</p>
+						<p
+							class="home-hero__dates"
+							data-i18n="edition.programDates"
+							data-i18n-en={edition.data.programDates}
+						>{edition.data.programDates}</p>
 					)
 				}
 				<p class="home-hero__cities">
 					{cities.length > 0
-						? cities.map((city) => city.name).join(' · ')
-						: `Host cities for the ${edition.data.year} edition will be announced soon.`}
+						? cities.map((city, index) => (
+								<span
+									data-i18n={`edition.city.${city.dataIndex}.name`}
+									data-i18n-en={`${index > 0 ? ' · ' : ''}${city.name}`}
+									data-i18n-bg={`${index > 0 ? ' · ' : ''}${edition.data.translations?.bg[`edition.city.${city.dataIndex}.name`] ?? city.name}`}
+								>
+									{index > 0 && ' · '}{city.name}
+								</span>
+							))
+						: (
+								<span
+									data-i18n="home.cityPending"
+									data-i18n-en={`Host cities for the ${edition.data.year} edition will be announced soon.`}
+									data-year={edition.data.year}
+								>
+									Host cities for the {edition.data.year} edition will be announced soon.
+								</span>
+							)}
 				</p>
 
 				<div class="home-hero__actions">
 					<a class="home-hero__button home-hero__button--primary" href="/apply/">
-						Application info
+						<span data-i18n="home.applicationInfo" data-i18n-en="Application info">Application info</span>
 					</a>
 					<a class="home-hero__button home-hero__button--secondary" href="/practical-info/">
-						Practical info
+						<span data-i18n="home.guideLink" data-i18n-en="Practical Guide">Practical Guide</span>
 					</a>
 					<a
 						class="home-hero__button home-hero__button--download"
@@ -82,30 +111,38 @@ const cities = edition.data.cities
 						target="_blank"
 						rel="noreferrer"
 					>
-						Download invitation package
+						<span data-i18n="home.download" data-i18n-en="Download invitation package">Download invitation package</span>
 					</a>
 				</div>
 
-				<nav class="home-hero__stats" aria-label="Explore program details">
+				<nav
+					class="home-hero__stats"
+					aria-label="Explore program details"
+					data-i18n-aria-label="home.exploreProgram"
+					data-i18n-aria-label-en="Explore program details"
+				>
 					{
 						cities.length > 0 && (
 							<a class="home-hero__stat" href="#home-cities">
 								<strong>{cities.length}</strong>
-								<span>host cities</span>
+								<span data-i18n="home.hostCities" data-i18n-en="host cities">host cities</span>
 							</a>
 						)
 					}
 					{
 						!isPendingContent(edition.data.programDuration) && (
 							<a class="home-hero__stat" href="/program/">
-								<strong>{edition.data.programDuration}</strong>
-								<span>program duration</span>
+								<strong
+									data-i18n="edition.programDuration"
+									data-i18n-en={edition.data.programDuration}
+								>{edition.data.programDuration}</strong>
+								<span data-i18n="home.programDuration" data-i18n-en="program duration">program duration</span>
 							</a>
 						)
 					}
 					<a class="home-hero__stat" href="/team/">
-						<strong>Meet the team</strong>
-						<span>Get to know the organizers</span>
+						<strong data-i18n="home.meetTeam" data-i18n-en="Meet the team">Meet the team</strong>
+						<span data-i18n="home.organizers" data-i18n-en="Get to know the organizers">Get to know the organizers</span>
 					</a>
 				</nav>
 			</div>
@@ -114,20 +151,35 @@ const cities = edition.data.cities
 
 	<section id="home-cities" class="home-cities" aria-labelledby="home-cities-title">
 		<header class="home-cities__header">
-			<p class="home-cities__eyebrow">Explore Bulgaria</p>
-			<h2 id="home-cities-title">Discover the host cities</h2>
+			<p class="home-cities__eyebrow" data-i18n="home.exploreBulgaria" data-i18n-en="Explore Bulgaria">Explore Bulgaria</p>
+			<h2 id="home-cities-title" data-i18n="home.discoverCities" data-i18n-en="Discover the host cities">Discover the host cities</h2>
 			<p>
-				{cities.length > 0
-					? 'Choose a city to jump to its place in the program.'
-					: `Host city information for the ${edition.data.year} edition will be announced soon.`}
+				{cities.length > 0 ? (
+					<span data-i18n="home.chooseCity" data-i18n-en="Choose a city to jump to its place in the program.">
+						Choose a city to jump to its place in the program.
+					</span>
+				) : (
+					<span data-i18n="home.cityPending" data-i18n-en={`Host city information for the ${edition.data.year} edition will be announced soon.`} data-year={edition.data.year}>
+						Host city information for the {edition.data.year} edition will be announced soon.
+					</span>
+				)}
 			</p>
 		</header>
 
 		{
 			cities.length > 0 && (
 				<>
-					<nav class="home-cities__nav" aria-label="Jump to a host city">
-						{cities.map((city) => <a href={`#${city.id}`}>{city.name}</a>)}
+					<nav
+						class="home-cities__nav"
+						aria-label="Jump to a host city"
+						data-i18n-aria-label="home.jumpCity"
+						data-i18n-aria-label-en="Jump to a host city"
+					>
+						{cities.map((city) => (
+							<a href={`#${city.id}`}>
+								<span data-i18n={`edition.city.${city.dataIndex}.name`} data-i18n-en={city.name}>{city.name}</span>
+							</a>
+						))}
 					</nav>
 
 					<div class="home-cities__sections">
@@ -139,9 +191,18 @@ const cities = edition.data.cities
 							>
 								<summary class="home-city__summary">
 									<span>
-										<span class="home-city__name" id={`${city.id}-title`}>{city.name}</span>
+										<span
+											class="home-city__name"
+											id={`${city.id}-title`}
+											data-i18n={`edition.city.${city.dataIndex}.name`}
+											data-i18n-en={city.name}
+										>{city.name}</span>
 										{!isPendingContent(city.dates) && (
-											<span class="home-city__dates">{city.dates}</span>
+											<span
+												class="home-city__dates"
+												data-i18n={`edition.city.${city.dataIndex}.dates`}
+												data-i18n-en={city.dates}
+											>{city.dates}</span>
 										)}
 									</span>
 									<span class="home-city__chevron" aria-hidden="true"></span>
@@ -153,6 +214,12 @@ const cities = edition.data.cities
 										role="group"
 										aria-roledescription="carousel"
 										aria-label={`${city.name} photos`}
+										data-i18n-aria-label="home.photos"
+										data-i18n-aria-label-en={`${city.name} photos`}
+										data-city={city.name}
+										data-city-bg={edition.data.translations?.bg[`edition.city.${city.dataIndex}.name`]}
+										data-i18n-aria-roledescription="home.carousel"
+										data-i18n-aria-roledescription-en="carousel"
 									>
 										<div class="city-gallery__frame">
 											<div class="city-gallery__viewport">
@@ -164,6 +231,12 @@ const cities = edition.data.cities
 															aria-roledescription="slide"
 															aria-label={`${index + 1} of ${city.gallery.length}`}
 															aria-hidden={index === 0 ? undefined : 'true'}
+															data-i18n-aria-roledescription="home.slideRole"
+															data-i18n-aria-roledescription-en="slide"
+															data-i18n-aria-label="home.slide"
+															data-i18n-aria-label-en={`${index + 1} of ${city.gallery.length}`}
+															data-number={index + 1}
+															data-total={city.gallery.length}
 														>
 															<Image
 																src={photo.source}
@@ -173,6 +246,8 @@ const cities = edition.data.cities
 																format="webp"
 																quality={75}
 																loading="lazy"
+																data-i18n-alt={`edition.city.${city.dataIndex}.gallery.${photo.photoIndex}.alt`}
+																data-i18n-alt-en={photo.alt}
 															/>
 														</div>
 													))}
@@ -183,6 +258,10 @@ const cities = edition.data.cities
 												type="button"
 												data-gallery-step="previous"
 												aria-label={`Previous ${city.name} photo`}
+												data-i18n-aria-label="home.previousPhoto"
+												data-i18n-aria-label-en={`Previous ${city.name} photo`}
+												data-city={city.name}
+												data-city-bg={edition.data.translations?.bg[`edition.city.${city.dataIndex}.name`]}
 											>
 												<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 													<path d="m15 18-6-6 6-6" />
@@ -193,6 +272,10 @@ const cities = edition.data.cities
 												type="button"
 												data-gallery-step="next"
 												aria-label={`Next ${city.name} photo`}
+												data-i18n-aria-label="home.nextPhoto"
+												data-i18n-aria-label-en={`Next ${city.name} photo`}
+												data-city={city.name}
+												data-city-bg={edition.data.translations?.bg[`edition.city.${city.dataIndex}.name`]}
 											>
 												<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 													<path d="m9 18 6-6-6-6" />
@@ -208,6 +291,11 @@ const cities = edition.data.cities
 														data-gallery-index={index}
 														aria-label={`Show ${city.name} photo ${index + 1}`}
 														aria-pressed={index === 0}
+														data-i18n-aria-label="home.showPhoto"
+														data-i18n-aria-label-en={`Show ${city.name} photo ${index + 1}`}
+														data-city={city.name}
+														data-city-bg={edition.data.translations?.bg[`edition.city.${city.dataIndex}.name`]}
+														data-number={index + 1}
 													></button>
 												))}
 											</div>
@@ -219,15 +307,24 @@ const cities = edition.data.cities
 									<div>
 										{!isPendingContent(city.description) && (
 											<>
-												<p class="home-city__activities-label">Things to do</p>
-												<p class="home-city__description">{city.description}</p>
+												<p class="home-city__activities-label" data-i18n="home.thingsToDo" data-i18n-en="Things to do">Things to do</p>
+												<p
+													class="home-city__description"
+													data-i18n={`edition.city.${city.dataIndex}.description`}
+													data-i18n-en={city.description}
+												>{city.description}</p>
 											</>
 										)}
 										{city.highlights.length > 0 && (
 											<>
-												<p class="home-city__highlights-label">Draft program highlights</p>
+												<p class="home-city__highlights-label" data-i18n="home.highlights" data-i18n-en="Draft program highlights">Draft program highlights</p>
 												<ul class="home-city__highlights">
-													{city.highlights.map((highlight) => <li>{highlight}</li>)}
+													{city.highlights.map((highlight, index) => (
+														<li
+															data-i18n={`edition.city.${city.dataIndex}.highlights.${index}`}
+															data-i18n-en={highlight}
+														>{highlight}</li>
+													))}
 												</ul>
 											</>
 										)}

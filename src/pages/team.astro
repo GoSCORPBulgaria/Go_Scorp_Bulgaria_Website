@@ -11,9 +11,9 @@ const cityGalleryAssets = import.meta.glob<{ default: ImageMetadata }>(
 	'/src/assets/cities/**/*.jpg',
 	{ eager: true },
 );
-const members = team.data.members.filter(
-	(member) => !isPendingContent(member.name) && !isPendingContent(member.role),
-);
+const members = team.data.members
+	.map((member, dataIndex) => ({ ...member, dataIndex }))
+	.filter((member) => !isPendingContent(member.name) && !isPendingContent(member.role));
 const coreMembers = members.filter((member) => !member.city);
 const localTeams = edition.data.cities.flatMap((city, index) => {
 	if (isPendingContent(city.name)) return [];
@@ -21,20 +21,22 @@ const localTeams = edition.data.cities.flatMap((city, index) => {
 	const cityMembers = members.filter((member) => member.city === city.name);
 	if (cityMembers.length === 0) return [];
 
-	const photo = city.gallery.find(
+	const photoIndex = city.gallery.findIndex(
 		(candidate) => !isPendingContent(candidate.file) && !isPendingContent(candidate.alt),
 	);
+	const photo = photoIndex < 0 ? undefined : city.gallery[photoIndex];
 	let coverPhoto;
 	if (photo) {
 		const source = cityGalleryAssets[`/src/assets/cities/${photo.file}`]?.default;
 		if (!source) throw new Error(`Unknown city gallery image file: ${photo.file}`);
-		coverPhoto = { ...photo, source };
+		coverPhoto = { ...photo, source, photoIndex };
 	}
 
 	return [
 		{
 			id: `team-city-${index + 1}`,
 			name: city.name,
+			dataIndex: index,
 			members: cityMembers,
 			coverPhoto,
 		},
@@ -58,34 +60,61 @@ const localTeams = edition.data.cities.flatMap((city, index) => {
 		/>
 		<div class="team-hero__tint" aria-hidden="true"></div>
 		<div class="team-hero__content">
-			<p class="team-hero__eyebrow">Organizing committee · {team.data.year}</p>
-			<h1 id="team-title">Meet the team</h1>
-			<p>Meet the people bringing this GoSCORP Bulgaria edition together.</p>
+			<p
+				class="team-hero__eyebrow"
+				data-i18n="team.eyebrow"
+				data-i18n-en={`Organizing committee · ${team.data.year}`}
+				data-year={team.data.year}
+			>Organizing committee · {team.data.year}</p>
+			<h1 id="team-title" data-i18n="team.heading" data-i18n-en="Meet the team">Meet the team</h1>
+			<p data-i18n="team.intro" data-i18n-en="Meet the people bringing this GoSCORP Bulgaria edition together.">
+				Meet the people bringing this GoSCORP Bulgaria edition together.
+			</p>
 		</div>
 	</header>
 
-	<nav class="team-nav" aria-label="Jump to a team">
-		<a href="#core-team">Core team</a>
-		{localTeams.map((city) => <a href={`#${city.id}`}>{city.name}</a>)}
+	<nav
+		class="team-nav"
+		aria-label="Jump to a team"
+		data-i18n-aria-label="team.jump"
+		data-i18n-aria-label-en="Jump to a team"
+	>
+		<a href="#core-team" data-i18n="team.core" data-i18n-en="Core team">Core team</a>
+		{localTeams.map((city) => (
+			<a href={`#${city.id}`}>
+				<span data-i18n={`edition.city.${city.dataIndex}.name`} data-i18n-en={city.name}>{city.name}</span>
+			</a>
+		))}
 	</nav>
 
 	<section class="team-section" aria-labelledby="core-team">
 		<header class="team-section__heading">
-			<p class="team-section__eyebrow">Organizing committee</p>
-			<h2 id="core-team">Core team</h2>
+			<p class="team-section__eyebrow" data-i18n="team.organizingCommittee" data-i18n-en="Organizing committee">Organizing committee</p>
+			<h2 id="core-team" data-i18n="team.core" data-i18n-en="Core team">Core team</h2>
 		</header>
 		{
 			coreMembers.length > 0 ? (
 				<ul class="team-members">
 					{coreMembers.map((member) => (
 						<li class="team-member">
-							<h3>{member.name}</h3>
-							<p class="team-member__role">{member.role}</p>
+							<h3
+								data-i18n={`team.members.${member.dataIndex}.name`}
+								data-i18n-en={member.name}
+							>{member.name}</h3>
+							<p
+								class="team-member__role"
+								data-i18n={`team.members.${member.dataIndex}.role`}
+								data-i18n-en={member.role}
+							>{member.role}</p>
 						</li>
 					))}
 				</ul>
 			) : (
-				<p>The {team.data.year} organizing committee will be announced soon.</p>
+				<p
+					data-i18n="team.pending"
+					data-i18n-en={`The ${team.data.year} organizing committee will be announced soon.`}
+					data-year={team.data.year}
+				>The {team.data.year} organizing committee will be announced soon.</p>
 			)
 		}
 	</section>
@@ -94,8 +123,12 @@ const localTeams = edition.data.cities.flatMap((city, index) => {
 		localTeams.map((city) => (
 			<section id={city.id} class="team-section team-city" aria-labelledby={`${city.id}-title`}>
 				<header class="team-section__heading">
-					<p class="team-section__eyebrow">Local organizing committee</p>
-					<h2 id={`${city.id}-title`}>{city.name}</h2>
+					<p class="team-section__eyebrow" data-i18n="team.localCommittee" data-i18n-en="Local organizing committee">Local organizing committee</p>
+					<h2
+						id={`${city.id}-title`}
+						data-i18n={`edition.city.${city.dataIndex}.name`}
+						data-i18n-en={city.name}
+					>{city.name}</h2>
 				</header>
 				<div class="team-city__layout">
 					{city.coverPhoto && (
@@ -108,13 +141,22 @@ const localTeams = edition.data.cities.flatMap((city, index) => {
 							format="webp"
 							quality={75}
 							loading="lazy"
+							data-i18n-alt={`edition.city.${city.dataIndex}.gallery.${city.coverPhoto.photoIndex}.alt`}
+							data-i18n-alt-en={city.coverPhoto.alt}
 						/>
 					)}
 					<ul class="team-members">
 						{city.members.map((member) => (
 							<li class="team-member">
-								<h3>{member.name}</h3>
-								<p class="team-member__role">{member.role}</p>
+								<h3
+									data-i18n={`team.members.${member.dataIndex}.name`}
+									data-i18n-en={member.name}
+								>{member.name}</h3>
+								<p
+									class="team-member__role"
+									data-i18n={`team.members.${member.dataIndex}.role`}
+									data-i18n-en={member.role}
+								>{member.role}</p>
 							</li>
 						))}
 					</ul>

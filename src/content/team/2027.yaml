@@ -1,3 +1,47 @@
+translations:
+  bg:
+    team.members.0.name: Дарко Ставрев
+    team.members.0.role: Съ-ръководител на организационния комитет
+    team.members.2.name: Моника Генкова
+    team.members.1.role: Съ-ръководител на организационния комитет
+    team.members.3.name: Василена Цветкова
+    team.members.2.role: "TODO(confirm): координатор по връзки с обществеността или помощник-координатор"
+    team.members.4.name: Анастасия Йорданова
+    team.members.3.role: "TODO(confirm): координатор по връзки с обществеността или помощник-координатор"
+    team.members.5.name: Ема Добрева
+    team.members.4.role: Координатор на сесиите
+    team.members.6.name: София Дойчинова
+    team.members.5.role: Координатор по логистика
+    team.members.7.name: Елизабет Валентинова
+    team.members.6.role: Координатор на социалната програма
+    team.members.8.name: Марина Милчева
+    team.members.7.role: Местен координатор
+    team.members.9.name: Христо Христов
+    team.members.8.role: Помощник
+    team.members.10.name: Александра Димитрова
+    team.members.9.role: Помощник
+    team.members.11.name: Нурчин Назим
+    team.members.10.role: "TODO(confirm): местен координатор или помощник във Варна"
+    team.members.12.name: Михаела Стаменова
+    team.members.11.role: "TODO(confirm): местен координатор или помощник във Варна"
+    team.members.13.name: Марина Владева
+    team.members.12.role: Помощник
+    team.members.14.name: Сузана Панджурова
+    team.members.13.role: Помощник
+    team.members.15.name: Гергана Ламбева
+    team.members.14.role: "TODO(confirm): местен координатор или помощник в Пловдив"
+    team.members.16.name: Ива Илиева
+    team.members.15.role: "TODO(confirm): местен координатор или помощник в Пловдив"
+    team.members.17.name: Нели Данаилова
+    team.members.16.role: Помощник
+    team.members.17.role: Помощник
+    team.contacts.0.name: Дарко Ставрев
+    team.contacts.0.role: Съ-ръководител на организационния комитет / Национален отговорник по правата на човека и мира и регионален помощник на SCORP за Европа
+    team.contacts.1.role: Съ-ръководител на организационния комитет
+    team.contacts.2.name: Зелиха Тайран
+    team.contacts.2.role: Директор, Постоянен комитет по правата на човека и мира
+    team.contacts.3.name: Ясин Лаамарти
+    team.contacts.3.role: Помощник по ангажираност и иновации на SCORP
 year: 2027
 members:
   - name: Darko Stavrev

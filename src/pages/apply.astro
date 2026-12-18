@@ -16,6 +16,10 @@ const feeLabel =
 	typeof feeAmount === 'number' && feeCurrency
 		? new Intl.NumberFormat('en', { style: 'currency', currency: feeCurrency }).format(feeAmount)
 		: undefined;
+const feeLabelBg =
+	typeof feeAmount === 'number' && feeCurrency
+		? new Intl.NumberFormat('bg-BG', { style: 'currency', currency: feeCurrency }).format(feeAmount)
+		: undefined;
 const eligibilityConfirmed = !isPendingContent(evergreen.eligibility.status);
 const eligibilityCriteria = evergreen.eligibility.criteria.filter(
 	(criterion) => !isPendingContent(criterion),
@@ -47,15 +51,25 @@ const applicationReady = Boolean(
 		<div class="apply-hero__tint" aria-hidden="true"></div>
 		<div class="apply-hero__content">
 			<p class="apply-hero__eyebrow">{edition.data.title}</p>
-			<h1>Apply for {edition.data.year}</h1>
-			<p>Review the eligibility and fee details before applying.</p>
+			<h1
+				data-i18n="apply.heading"
+				data-i18n-en={`Apply for ${edition.data.year}`}
+				data-year={edition.data.year}
+			>Apply for {edition.data.year}</h1>
+			<p data-i18n="apply.intro" data-i18n-en="Review the eligibility and fee details before applying.">
+				Review the eligibility and fee details before applying.
+			</p>
 			{
 				applicationReady ? (
 					<a class="apply-hero__action" href="#application-form-heading">
-						Go to the application form
+						<span data-i18n="apply.formLink" data-i18n-en="Go to the application form">
+							Go to the application form
+						</span>
 					</a>
 				) : (
-					<p>Applications for this edition will open when the details are confirmed.</p>
+					<p data-i18n="apply.pending" data-i18n-en="Applications for this edition will open when the details are confirmed.">
+						Applications for this edition will open when the details are confirmed.
+					</p>
 				)
 			}
 		</div>
@@ -63,45 +77,73 @@ const applicationReady = Boolean(
 
 	<div class="apply-summary">
 		<section class="apply-summary__card" aria-labelledby="eligibility-summary">
-			<h2 id="eligibility-summary">Eligibility</h2>
+			<h2 id="eligibility-summary" data-i18n="apply.eligibility" data-i18n-en="Eligibility">Eligibility</h2>
 			{
 				eligibilityConfirmed ? (
 					<>
-						<p class="notice">{evergreen.eligibility.status}</p>
+						<p class="notice" data-i18n="evergreen.eligibility.status" data-i18n-en={evergreen.eligibility.status}>
+							{evergreen.eligibility.status}
+						</p>
 						{eligibilityCriteria.length > 0 ? (
-							<ul>{eligibilityCriteria.map((criterion) => <li>{criterion}</li>)}</ul>
+							<ul>
+								{eligibilityCriteria.map((criterion, index) => (
+									<li data-i18n={`evergreen.eligibility.criteria.${index}`} data-i18n-en={criterion}>
+										{criterion}
+									</li>
+								))}
+							</ul>
 						) : (
-							<p>Eligibility details for this edition will be shared soon.</p>
+							<p data-i18n="eligibility.pending" data-i18n-en="Eligibility details for this edition will be shared soon.">
+								Eligibility details for this edition will be shared soon.
+							</p>
 						)}
 					</>
 				) : (
-					<p>Eligibility details for this edition will be shared soon.</p>
+					<p data-i18n="eligibility.pending" data-i18n-en="Eligibility details for this edition will be shared soon.">
+						Eligibility details for this edition will be shared soon.
+					</p>
 				)
 			}
 		</section>
 
 		<section class="apply-summary__card" aria-labelledby="fee-summary">
-			<h2 id="fee-summary">Fee</h2>
-			<p>
+			<h2 id="fee-summary" data-i18n="apply.fee" data-i18n-en="Fee">Fee</h2>
+			<p
+				data-i18n={feeLabel ? 'apply.feeSummary' : 'apply.feePending'}
+				data-i18n-en={feeLabel
+					? `The fee for ${edition.data.year} is ${feeLabel}.`
+					: `Fee details for the ${edition.data.year} edition will be announced soon.`}
+				data-year={edition.data.year}
+				data-fee={feeLabel}
+				data-fee-bg={feeLabelBg}
+			>
 				{feeLabel
 					? `The fee for ${edition.data.year} is ${feeLabel}.`
 					: `Fee details for the ${edition.data.year} edition will be announced soon.`}
 			</p>
 			<p>
 				<a class="apply-summary__action" href="/eligibility-fees/">
-					View full eligibility and fee details
+					<span data-i18n="apply.fullEligibility" data-i18n-en="View full eligibility and fee details">
+						View full eligibility and fee details
+					</span>
 				</a>
 			</p>
 		</section>
 	</div>
 
 	<section class="application-section" aria-labelledby="application-form-heading">
-		<h2 id="application-form-heading">Application form</h2>
+		<h2 id="application-form-heading" data-i18n="apply.form" data-i18n-en="Application form">Application form</h2>
 		{
 			!applicationReady && (
 				<p class="notice" id="application-form-status">
-					This is a preview of the 2027 application form. Submissions are disabled until its privacy
-					information and Sheet/relay setup are ready.
+					<span
+						data-i18n="apply.preview"
+						data-i18n-en={`This is a preview of the ${edition.data.year} application form. Submissions are disabled until its privacy information and Sheet/relay setup are ready.`}
+						data-year={edition.data.year}
+					>
+						This is a preview of the {edition.data.year} application form. Submissions are disabled until its privacy
+						information and Sheet/relay setup are ready.
+					</span>
 				</p>
 			)
 		}
@@ -124,27 +166,27 @@ const applicationReady = Boolean(
 			/>
 			<p hidden>
 				<label>
-					Leave this field empty:
+					<span data-i18n="apply.honeypot" data-i18n-en="Leave this field empty:">Leave this field empty:</span>
 					<input name="bot-field" disabled={!applicationReady} />
 				</label>
 			</p>
 
 			<fieldset class="application-form__applicant" disabled={!applicationReady}>
-				<legend>Applicant details</legend>
+				<legend data-i18n="apply.applicantDetails" data-i18n-en="Applicant details">Applicant details</legend>
 				<p>
-					<label for="full-name">Full name</label>
+					<label for="full-name" data-i18n="apply.fullName" data-i18n-en="Full name">Full name</label>
 					<input id="full-name" name="full-name" type="text" autocomplete="name" required />
 				</p>
 				<p>
-					<label for="email">Email address</label>
+					<label for="email" data-i18n="apply.email" data-i18n-en="Email address">Email address</label>
 					<input id="email" name="email" type="email" autocomplete="email" required />
 				</p>
 				<p>
-					<label for="phone">Phone number</label>
+					<label for="phone" data-i18n="apply.phone" data-i18n-en="Phone number">Phone number</label>
 					<input id="phone" name="phone" type="tel" autocomplete="tel" required />
 				</p>
 				<p>
-					<label for="country-of-residence">Country of residence</label>
+					<label for="country-of-residence" data-i18n="apply.residence" data-i18n-en="Country of residence">Country of residence</label>
 					<input
 						id="country-of-residence"
 						name="country-of-residence"
@@ -154,27 +196,27 @@ const applicationReady = Boolean(
 					/>
 				</p>
 				<p>
-					<label for="date-of-birth">Date of birth</label>
+					<label for="date-of-birth" data-i18n="apply.birthDate" data-i18n-en="Date of birth">Date of birth</label>
 					<input id="date-of-birth" name="date-of-birth" type="date" required />
 				</p>
 				<p>
-					<label for="university">University or institution</label>
+					<label for="university" data-i18n="apply.university" data-i18n-en="University or institution">University or institution</label>
 					<input id="university" name="university" type="text" required />
 				</p>
 				<p>
-					<label for="country-of-study">Country of study</label>
+					<label for="country-of-study" data-i18n="apply.studyCountry" data-i18n-en="Country of study">Country of study</label>
 					<input id="country-of-study" name="country-of-study" type="text" required />
 				</p>
 				<p>
-					<label for="applicant-type">Applicant type</label>
+					<label for="applicant-type" data-i18n="apply.applicantType" data-i18n-en="Applicant type">Applicant type</label>
 					<select id="applicant-type" name="applicant-type" required>
-						<option value="">Select an option</option>
-						<option value="enrolled-student">Currently enrolled medical student</option>
-						<option value="recent-graduate">Recent medical graduate</option>
+						<option value="" data-i18n="apply.selectOption" data-i18n-en="Select an option">Select an option</option>
+						<option value="enrolled-student" data-i18n="apply.student" data-i18n-en="Currently enrolled medical student">Currently enrolled medical student</option>
+						<option value="recent-graduate" data-i18n="apply.graduate" data-i18n-en="Recent medical graduate">Recent medical graduate</option>
 					</select>
 				</p>
 				<p>
-					<label for="study-year-or-graduation">Year of study or graduation date</label>
+					<label for="study-year-or-graduation" data-i18n="apply.studyYear" data-i18n-en="Year of study or graduation date">Year of study or graduation date</label>
 					<input
 						id="study-year-or-graduation"
 						name="study-year-or-graduation"
@@ -183,38 +225,43 @@ const applicationReady = Boolean(
 					/>
 				</p>
 				<p class="application-form__wide">
-					<label for="scorp-experience">SCORP or human-rights experience (optional)</label>
+					<label for="scorp-experience" data-i18n="apply.experience" data-i18n-en="SCORP or human-rights experience (optional)">SCORP or human-rights experience (optional)</label>
 					<textarea id="scorp-experience" name="scorp-experience" rows="4"></textarea>
 				</p>
 				<p class="application-form__wide">
-					<label for="motivation">Motivation</label>
+					<label for="motivation" data-i18n="apply.motivation" data-i18n-en="Motivation">Motivation</label>
 					<textarea id="motivation" name="motivation" rows="6" required></textarea>
 				</p>
 				<p>
-					<label for="visa-requirement">Will you require a visa to travel to Bulgaria?</label>
+					<label for="visa-requirement" data-i18n="apply.visa" data-i18n-en="Will you require a visa to travel to Bulgaria?">Will you require a visa to travel to Bulgaria?</label>
 					<select id="visa-requirement" name="visa-requirement" required>
-						<option value="">Select an option</option>
-						<option value="yes">Yes</option>
-						<option value="no">No</option>
-						<option value="unsure">Unsure</option>
+						<option value="" data-i18n="apply.selectOption" data-i18n-en="Select an option">Select an option</option>
+						<option value="yes" data-i18n="apply.yes" data-i18n-en="Yes">Yes</option>
+						<option value="no" data-i18n="apply.no" data-i18n-en="No">No</option>
+						<option value="unsure" data-i18n="apply.unsure" data-i18n-en="Unsure">Unsure</option>
 					</select>
 				</p>
 				<p class="application-form__wide">
-					<label for="dietary-restrictions">Dietary restrictions (optional)</label>
+					<label for="dietary-restrictions" data-i18n="apply.dietary" data-i18n-en="Dietary restrictions (optional)">Dietary restrictions (optional)</label>
 					<textarea id="dietary-restrictions" name="dietary-restrictions" rows="3"></textarea>
 				</p>
 				<p>
-					<label for="emergency-contact">Emergency contact (name and contact details)</label>
+					<label for="emergency-contact" data-i18n="apply.emergencyContact" data-i18n-en="Emergency contact (name and contact details)">Emergency contact (name and contact details)</label>
 					<input id="emergency-contact" name="emergency-contact" type="text" required />
 				</p>
 			</fieldset>
 
 			<fieldset class="application-form__confirmations" disabled={!applicationReady}>
-				<legend>Confirmations</legend>
+				<legend data-i18n="apply.confirmations" data-i18n-en="Confirmations">Confirmations</legend>
 				<p>
 					<input id="fee-understood" name="fee-understood" type="checkbox" value="yes" required />
 					<label for="fee-understood">
-						I understand the fee for this edition is {feeLabel}.
+						<span
+							data-i18n="apply.feeConfirm"
+							data-i18n-en={`I understand the fee for this edition is ${feeLabel}.`}
+							data-fee={feeLabel}
+							data-fee-bg={feeLabelBg}
+						>I understand the fee for this edition is {feeLabel}.</span>
 					</label>
 				</p>
 				<p>
@@ -226,7 +273,8 @@ const applicationReady = Boolean(
 						required
 					/>
 					<label for="cancellation-policy-read">
-						I have read the <a href="/practical-info/#cancellation">cancellation policy</a>.
+						<span data-i18n="apply.cancellationPrefix" data-i18n-en="I have read the">I have read the</span>
+						{' '}<a href="/practical-info/#cancellation" data-i18n="apply.cancellationLink" data-i18n-en="cancellation policy">cancellation policy</a>.
 					</label>
 				</p>
 				<p>
@@ -238,7 +286,8 @@ const applicationReady = Boolean(
 						required
 					/>
 					<label for="eligibility-confirmed">
-						I confirm that I meet the <a href="/eligibility-fees/#eligibility">eligibility criteria</a>.
+						<span data-i18n="apply.eligibilityPrefix" data-i18n-en="I confirm that I meet the">I confirm that I meet the</span>
+						{' '}<a href="/eligibility-fees/#eligibility" data-i18n="apply.eligibilityLink" data-i18n-en="eligibility criteria">eligibility criteria</a>.
 					</label>
 				</p>
 				<p>
@@ -250,22 +299,26 @@ const applicationReady = Boolean(
 						required
 					/>
 					<label for="data-processing-consent">
-						I consent to my application data being processed for this edition. Read the
-						<a href="#privacy">privacy information</a>.
+						<span data-i18n="apply.consentPrefix" data-i18n-en="I consent to my application data being processed for this edition. Read the">
+							I consent to my application data being processed for this edition. Read the
+						</span>{' '}
+						<a href="#privacy" data-i18n="apply.consentLink" data-i18n-en="privacy information">privacy information</a>.
 					</label>
 				</p>
 			</fieldset>
 
 			<p class="application-form__submit">
-				<button type="submit" disabled={!applicationReady}>Submit application</button>
+				<button type="submit" disabled={!applicationReady} data-i18n="apply.submit" data-i18n-en="Submit application">Submit application</button>
 			</p>
 		</form>
 	</section>
 
 	<section id="privacy" class="privacy-section" aria-labelledby="privacy-heading">
-		<h2 id="privacy-heading">Privacy information</h2>
+		<h2 id="privacy-heading" data-i18n="apply.privacy" data-i18n-en="Privacy information">Privacy information</h2>
 		<p class="notice">
-			Privacy information for this edition will be published before applications open.
+			<span data-i18n="apply.privacyPending" data-i18n-en="Privacy information for this edition will be published before applications open.">
+				Privacy information for this edition will be published before applications open.
+			</span>
 		</p>
 	</section>
 </SiteLayout>

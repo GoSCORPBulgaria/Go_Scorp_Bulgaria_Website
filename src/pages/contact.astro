@@ -6,9 +6,9 @@ import { isPendingContent } from '../lib/content-display';
 import varnaCoastline from '../assets/cities/varna/varna-02.jpg';
 
 const { team } = await getCurrentEdition();
-const contacts = team.data.contacts.filter(
-	(contact) => !isPendingContent(contact.name) && !isPendingContent(contact.role),
-);
+const contacts = team.data.contacts
+	.map((contact, dataIndex) => ({ ...contact, dataIndex }))
+	.filter((contact) => !isPendingContent(contact.name) && !isPendingContent(contact.role));
 ---
 
 <SiteLayout
@@ -27,23 +27,34 @@ const contacts = team.data.contacts.filter(
 		/>
 		<div class="contact-hero__tint" aria-hidden="true"></div>
 		<div class="contact-hero__content">
-			<p class="contact-hero__eyebrow">GoSCORP Bulgaria · {team.data.year}</p>
-			<h1 id="contact-title">Get in touch</h1>
-			<p>Questions about the exchange? Contact the GoSCORP team.</p>
+			<p
+				class="contact-hero__eyebrow"
+				data-i18n="contact.eyebrow"
+				data-i18n-en={`GoSCORP Bulgaria · ${team.data.year}`}
+				data-year={team.data.year}
+			>GoSCORP Bulgaria · {team.data.year}</p>
+			<h1 id="contact-title" data-i18n="contact.heading" data-i18n-en="Get in touch">Get in touch</h1>
+			<p data-i18n="contact.intro" data-i18n-en="Questions about the exchange? Contact the GoSCORP team.">
+				Questions about the exchange? Contact the GoSCORP team.
+			</p>
 		</div>
 	</header>
 
 	<section class="emergency" aria-labelledby="emergency-title">
 		<div class="emergency__content">
-			<p class="emergency__eyebrow">Emergency services in Bulgaria</p>
-			<h2 id="emergency-title">In an emergency, call 112</h2>
+			<p class="emergency__eyebrow" data-i18n="contact.emergencyServices" data-i18n-en="Emergency services in Bulgaria">Emergency services in Bulgaria</p>
+			<h2 id="emergency-title" data-i18n="contact.call112" data-i18n-en="In an emergency, call 112">In an emergency, call 112</h2>
 			<p>
-				112 is free and available 24/7 for urgent situations. Operators can direct your call to
-				ambulance, police, fire, mountain rescue, or maritime services.
+				<span data-i18n="contact.emergencyInfo" data-i18n-en="112 is free and available 24/7 for urgent situations. Operators can direct your call to ambulance, police, fire, mountain rescue, or maritime services.">
+					112 is free and available 24/7 for urgent situations. Operators can direct your call to
+					ambulance, police, fire, mountain rescue, or maritime services.
+				</span>
 			</p>
 			<p>
-				Tell the operator your name, where you are, what happened, and how many people are injured.
-				Use 112 for emergencies, not general information.
+				<span data-i18n="contact.operatorInfo" data-i18n-en="Tell the operator your name, where you are, what happened, and how many people are injured. Use 112 for emergencies, not general information.">
+					Tell the operator your name, where you are, what happened, and how many people are injured.
+					Use 112 for emergencies, not general information.
+				</span>
 			</p>
 			<a
 				class="emergency__source"
@@ -51,11 +62,19 @@ const contacts = team.data.contacts.filter(
 				target="_blank"
 				rel="noreferrer"
 			>
-				Official information from Bulgaria's National 112 System
+				<span data-i18n="contact.official112" data-i18n-en="Official information from Bulgaria's National 112 System">
+					Official information from Bulgaria's National 112 System
+				</span>
 			</a>
 		</div>
-		<a class="emergency__call" href="tel:112" aria-label="Call emergency services at 112">
-			<span>Call</span>
+		<a
+			class="emergency__call"
+			href="tel:112"
+			aria-label="Call emergency services at 112"
+			data-i18n-aria-label="contact.callEmergency"
+			data-i18n-aria-label-en="Call emergency services at 112"
+		>
+			<span data-i18n="contact.call" data-i18n-en="Call">Call</span>
 			<strong>112</strong>
 		</a>
 	</section>
@@ -63,16 +82,25 @@ const contacts = team.data.contacts.filter(
 	<section class="contacts" aria-labelledby="contacts-title">
 		<header class="contacts__heading">
 			<p class="contacts__eyebrow">GoSCORP Bulgaria</p>
-			<h2 id="contacts-title">Contact the team</h2>
-			<p>For questions about the current edition, reach out to a team contact.</p>
+			<h2 id="contacts-title" data-i18n="contact.team" data-i18n-en="Contact the team">Contact the team</h2>
+			<p data-i18n="contact.teamIntro" data-i18n-en="For questions about the current edition, reach out to a team contact.">
+				For questions about the current edition, reach out to a team contact.
+			</p>
 		</header>
 		{
 			contacts.length > 0 ? (
 				<div class="contact-list">
 					{contacts.map((contact) => (
 						<article class="contact-card">
-							<h3>{contact.name}</h3>
-							<p class="contact-card__role">{contact.role}</p>
+							<h3
+								data-i18n={`team.contacts.${contact.dataIndex}.name`}
+								data-i18n-en={contact.name}
+							>{contact.name}</h3>
+							<p
+								class="contact-card__role"
+								data-i18n={`team.contacts.${contact.dataIndex}.role`}
+								data-i18n-en={contact.role}
+							>{contact.role}</p>
 							<div class="contact-card__actions">
 								{contact.emails.map((email) => (
 									<a class="contact-action" href={`mailto:${email}`}>
@@ -83,15 +111,24 @@ const contacts = team.data.contacts.filter(
 									class="contact-action contact-action--phone"
 									href={`tel:${contact.phone.replaceAll(' ', '')}`}
 									aria-label={`Call ${contact.name} at ${contact.phone}`}
+									data-i18n-aria-label="contact.callPerson"
+									data-i18n-aria-label-en={`Call ${contact.name} at ${contact.phone}`}
+									data-name={contact.name}
+									data-name-bg={team.data.translations?.bg[`team.contacts.${contact.dataIndex}.name`]}
+									data-phone={contact.phone}
 								>
-									Call {contact.phone}
+									<span data-i18n="contact.call" data-i18n-en="Call">Call</span> {contact.phone}
 								</a>
 							</div>
 						</article>
 					))}
 				</div>
 			) : (
-				<p>Contact details for the {team.data.year} committee will be announced soon.</p>
+				<p
+					data-i18n="contact.pending"
+					data-i18n-en={`Contact details for the ${team.data.year} committee will be announced soon.`}
+					data-year={team.data.year}
+				>Contact details for the {team.data.year} committee will be announced soon.</p>
 			)
 		}
 	</section>

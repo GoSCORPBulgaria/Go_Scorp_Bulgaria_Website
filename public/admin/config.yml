@@ -15,9 +15,15 @@ collections:
     label: Evergreen information
     files:
       - name: site
-        label: Organization and practical information
+        label: Organization and Practical Guide content
         file: src/content/evergreen/site.yaml
         fields:
+          - label: Bulgarian translations
+            name: translations
+            widget: object
+            required: false
+            fields:
+              - { label: Bulgarian text by content key, name: bg, widget: keyvalue, hint: "Keep the key unchanged; translate the value and preserve TODO(confirm) markers." }
           - label: Organization
             name: organization
             widget: object
@@ -72,6 +78,12 @@ collections:
     slug: "{{year}}"
     summary: "{{year}} — {{title}}"
     fields:
+      - label: Bulgarian translations
+        name: translations
+        widget: object
+        required: false
+        fields:
+          - { label: Bulgarian text by content key, name: bg, widget: keyvalue, hint: "Keep each key unchanged; translate the value and preserve TODO(confirm) markers." }
       - { label: Year, name: year, widget: number, value_type: int, hint: "Four-digit edition year." }
       - { label: Edition title, name: title, widget: string }
       - { label: Edition number, name: editionNumber, widget: number, value_type: int, min: 1, required: false }
@@ -163,6 +175,12 @@ collections:
     slug: "{{year}}"
     summary: "{{year}} team"
     fields:
+      - label: Bulgarian translations
+        name: translations
+        widget: object
+        required: false
+        fields:
+          - { label: Bulgarian text by content key, name: bg, widget: keyvalue, hint: "Keep each key unchanged; translate the value and preserve TODO(confirm) markers." }
       - { label: Year, name: year, widget: number, value_type: int }
       - label: Team members
         name: members
@@ -193,6 +211,12 @@ collections:
     slug: "{{year}}"
     summary: "{{year}} — {{theme}}"
     fields:
+      - label: Bulgarian translations
+        name: translations
+        widget: object
+        required: false
+        fields:
+          - { label: Bulgarian text by content key, name: bg, widget: keyvalue, hint: "Keep each key unchanged; translate the value." }
       - { label: Year, name: year, widget: number, value_type: int }
       - { label: Theme, name: theme, widget: string }
       - label: Cities
@@ -210,6 +234,18 @@ collections:
         file: src/content/settings/settings.yaml
         fields:
           - { label: Current edition year, name: currentEdition, widget: string, pattern: ["^\\d{4}$", "Enter a four-digit year, such as 2027."], hint: "Select an edition with matching edition and team files." }
+
+  - name: locales
+    label: Language text
+    files:
+      - name: bg
+        label: Bulgarian interface
+        file: src/content/locales/bg.yaml
+        fields:
+          - label: Bulgarian interface messages
+            name: messages
+            widget: keyvalue
+            hint: "Keep each key unchanged; translate the value. Preserve placeholders such as {year}, {city}, and {fee}."
 
   - name: admins
     label: CMS access list

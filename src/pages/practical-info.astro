@@ -16,8 +16,8 @@ const refundGuidanceConfirmed =
 ---
 
 <SiteLayout
-	title="Practical Info"
-	description="Find practical travel, visa, accommodation, transport, and cancellation information."
+	title="Practical Guide"
+	description="Find travel, visa, accommodation, transport, and cancellation guidance."
 >
 	<section class="practical-hero" aria-labelledby="practical-title">
 		<Image
@@ -32,39 +32,52 @@ const refundGuidanceConfirmed =
 		<div class="practical-hero__tint" aria-hidden="true"></div>
 		<div class="practical-hero__inner">
 			<p class="practical-hero__eyebrow">{edition.data.title}</p>
-			<h1 id="practical-title">Practical guide</h1>
-			<p class="practical-hero__subtitle">
+			<h1 id="practical-title" data-i18n="practical.title" data-i18n-en="Practical Guide">Practical Guide</h1>
+			<p class="practical-hero__subtitle" data-i18n="practical.subtitle" data-i18n-en="Plan your stay with GoSCORP Bulgaria.">
 				Plan your stay with GoSCORP Bulgaria.
 			</p>
-			<p class="practical-hero__note">
+			<p class="practical-hero__note" data-i18n="practical.pending" data-i18n-en="Travel details for this edition will be shared as they are confirmed.">
 				Travel details for this edition will be shared as they are confirmed.
 			</p>
-			<nav class="topic-nav" aria-label="Practical information topics">
-				<a href="#visa">Visa</a>
-				<a href="#currency">Currency</a>
-				<a href="#accommodation">Accommodation</a>
-				<a href="#transport">Transport</a>
-				<a href="#cancellation">Cancellation</a>
+			<nav
+				class="topic-nav"
+				aria-label="Practical Guide topics"
+				data-i18n-aria-label="practical.topics"
+				data-i18n-aria-label-en="Practical Guide topics"
+			>
+				<a href="#visa" data-i18n="practical.visa" data-i18n-en="Visa">Visa</a>
+				<a href="#currency" data-i18n="practical.currency" data-i18n-en="Currency">Currency</a>
+				<a href="#accommodation" data-i18n="practical.accommodation" data-i18n-en="Accommodation">Accommodation</a>
+				<a href="#transport" data-i18n="practical.transport" data-i18n-en="Transport">Transport</a>
+				<a href="#cancellation" data-i18n="practical.cancellation" data-i18n-en="Cancellation">Cancellation</a>
 			</nav>
 		</div>
 	</section>
 
 	<section class="guide" aria-labelledby="guide-title">
-		<h2 id="guide-title">Plan your stay</h2>
+		<h2 id="guide-title" data-i18n="practical.plan" data-i18n-en="Plan your stay">Plan your stay</h2>
 		<div class="guide__list">
 			<details id="visa" class="guide__item" open>
-				<summary>Visa guidance</summary>
+				<summary data-i18n="practical.visaGuidance" data-i18n-en="Visa guidance">Visa guidance</summary>
 				<div class="guide__content">
 					{
 						isPendingContent(evergreen.visa.status) ? (
-							<p>Visa guidance will be updated before applications open.</p>
+							<p data-i18n="practical.visaPending" data-i18n-en="Visa guidance will be updated before applications open.">
+								Visa guidance will be updated before applications open.
+							</p>
 						) : (
 							<>
-								<p class="notice">{evergreen.visa.status}</p>
-								<p>{evergreen.visa.summary}</p>
+								<p class="notice" data-i18n="evergreen.visa.status" data-i18n-en={evergreen.visa.status}>
+									{evergreen.visa.status}
+								</p>
+								<p data-i18n="evergreen.visa.summary" data-i18n-en={evergreen.visa.summary}>
+									{evergreen.visa.summary}
+								</p>
 								<p>
 									<a href={evergreen.visa.guidanceUrl} target="_blank" rel="noreferrer">
+										<span data-i18n="practical.officialVisa" data-i18n-en="Check the official Bulgaria visa guidance">
 										Check the official Bulgaria visa guidance
+										</span>
 									</a>
 								</p>
 							</>
@@ -74,70 +87,101 @@ const refundGuidanceConfirmed =
 			</details>
 
 			<details id="currency" class="guide__item">
-				<summary>Currency</summary>
+				<summary data-i18n="practical.currency" data-i18n-en="Currency">Currency</summary>
 				<div class="guide__content">
-					<p>{evergreen.currencyNote}</p>
+					<p data-i18n="evergreen.currencyNote" data-i18n-en={evergreen.currencyNote}>
+						{evergreen.currencyNote}
+					</p>
 				</div>
 			</details>
 
 			<details id="accommodation" class="guide__item">
-				<summary>Accommodation</summary>
+				<summary data-i18n="practical.accommodation" data-i18n-en="Accommodation">Accommodation</summary>
 				<div class="guide__content">
 					{
 						!isPendingContent(edition.data.logistics.accommodation) ||
 						!isPendingContent(edition.data.logistics.accommodationDetails) ? (
 							<>
 								{!isPendingContent(edition.data.logistics.accommodation) && (
-									<p>{edition.data.logistics.accommodation}</p>
+									<p
+										data-i18n="edition.logistics.accommodation"
+										data-i18n-en={edition.data.logistics.accommodation}
+									>{edition.data.logistics.accommodation}</p>
 								)}
 								{!isPendingContent(edition.data.logistics.accommodationDetails) && (
-									<p class="notice">{edition.data.logistics.accommodationDetails}</p>
+									<p
+										class="notice"
+										data-i18n="edition.logistics.accommodationDetails"
+										data-i18n-en={edition.data.logistics.accommodationDetails}
+									>{edition.data.logistics.accommodationDetails}</p>
 								)}
 							</>
 						) : (
-							<p>Accommodation details for this edition will be shared soon.</p>
+							<p data-i18n="practical.accommodationPending" data-i18n-en="Accommodation details for this edition will be shared soon.">
+								Accommodation details for this edition will be shared soon.
+							</p>
 						)
 					}
 				</div>
 			</details>
 
 			<details id="transport" class="guide__item">
-				<summary>Transport</summary>
+				<summary data-i18n="practical.transport" data-i18n-en="Transport">Transport</summary>
 				<div class="guide__content">
 					{
 						!isPendingContent(edition.data.logistics.transportation) ||
 						!isPendingContent(edition.data.logistics.transportationDetails) ? (
 							<>
 								{!isPendingContent(edition.data.logistics.transportation) && (
-									<p>{edition.data.logistics.transportation}</p>
+									<p
+										data-i18n="edition.logistics.transportation"
+										data-i18n-en={edition.data.logistics.transportation}
+									>{edition.data.logistics.transportation}</p>
 								)}
 								{!isPendingContent(edition.data.logistics.transportationDetails) && (
-									<p class="notice">{edition.data.logistics.transportationDetails}</p>
+									<p
+										class="notice"
+										data-i18n="edition.logistics.transportationDetails"
+										data-i18n-en={edition.data.logistics.transportationDetails}
+									>{edition.data.logistics.transportationDetails}</p>
 								)}
 							</>
 						) : (
-							<p>Transport details for this edition will be shared soon.</p>
+							<p data-i18n="practical.transportPending" data-i18n-en="Transport details for this edition will be shared soon.">
+								Transport details for this edition will be shared soon.
+							</p>
 						)
 					}
 				</div>
 			</details>
 
 			<details id="cancellation" class="guide__item">
-				<summary>Cancellation and refunds</summary>
+				<summary data-i18n="practical.refunds" data-i18n-en="Cancellation and refunds">Cancellation and refunds</summary>
 				<div class="guide__content">
 					{
 						refundGuidanceConfirmed ? (
 							<>
-								<p class="notice">{evergreen.cancellationPolicy.status}</p>
-								<p class="notice">{edition.data.cancellationSchedule.status}</p>
+								<p class="notice" data-i18n="evergreen.cancellationPolicy.status" data-i18n-en={evergreen.cancellationPolicy.status}>
+									{evergreen.cancellationPolicy.status}
+								</p>
+								<p class="notice" data-i18n="edition.cancellation.status" data-i18n-en={edition.data.cancellationSchedule.status}>
+									{edition.data.cancellationSchedule.status}
+								</p>
 								<ul>
-									{edition.data.cancellationSchedule.windows.map((window) => (
-										<li>{window.cutoff}: {window.refundPercentage}% refund</li>
+									{edition.data.cancellationSchedule.windows.map((window, index) => (
+										<li>
+											<span
+												data-i18n={`edition.cancellation.windows.${index}.cutoff`}
+												data-i18n-en={window.cutoff}
+											>{window.cutoff}</span>: {window.refundPercentage}% <span data-i18n="practical.refund" data-i18n-en="refund">refund</span>
+										</li>
 									))}
 								</ul>
 							</>
 						) : (
-							<p>Cancellation and refund information for this edition will be shared soon.</p>
+							<p data-i18n="practical.refundsPending" data-i18n-en="Cancellation and refund information for this edition will be shared soon.">
+								Cancellation and refund information for this edition will be shared soon.
+							</p>
 						)
 					}
 				</div>

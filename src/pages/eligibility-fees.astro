@@ -14,6 +14,10 @@ const feeLabel =
 	typeof feeAmount === 'number' && feeCurrency
 		? new Intl.NumberFormat('en', { style: 'currency', currency: feeCurrency }).format(feeAmount)
 		: undefined;
+const feeLabelBg =
+	typeof feeAmount === 'number' && feeCurrency
+		? new Intl.NumberFormat('bg-BG', { style: 'currency', currency: feeCurrency }).format(feeAmount)
+		: undefined;
 const eligibilityConfirmed = !isPendingContent(evergreen.eligibility.status);
 const eligibilityCriteria = evergreen.eligibility.criteria.filter(
 	(criterion) => !isPendingContent(criterion),
@@ -26,43 +30,76 @@ const includedItems = edition.data.fee.includes.filter((item) => !isPendingConte
 	description="Review the eligibility information and current edition fee details."
 >
 	<header class="page-intro">
-		<h1>Eligibility & Fees</h1>
-		<p>Eligibility information and fee details for {edition.data.year}.</p>
+		<h1 data-i18n="eligibility.title" data-i18n-en="Eligibility & Fees">Eligibility & Fees</h1>
+		<p
+			data-i18n="eligibility.intro"
+			data-i18n-en={`Eligibility information and fee details for ${edition.data.year}.`}
+			data-year={edition.data.year}
+		>Eligibility information and fee details for {edition.data.year}.</p>
 	</header>
 
 	<section aria-labelledby="eligibility">
-		<h2 id="eligibility">Eligibility</h2>
+		<h2 id="eligibility" data-i18n="eligibility.heading" data-i18n-en="Eligibility">Eligibility</h2>
 		{
 			eligibilityConfirmed ? (
 				<>
-					<p class="notice">{evergreen.eligibility.status}</p>
+					<p
+						class="notice"
+						data-i18n="evergreen.eligibility.status"
+						data-i18n-en={evergreen.eligibility.status}
+					>{evergreen.eligibility.status}</p>
 					{eligibilityCriteria.length > 0 ? (
-						<ul>{eligibilityCriteria.map((criterion) => <li>{criterion}</li>)}</ul>
+						<ul>
+							{eligibilityCriteria.map((criterion, index) => (
+								<li
+									data-i18n={`evergreen.eligibility.criteria.${index}`}
+									data-i18n-en={criterion}
+								>{criterion}</li>
+							))}
+						</ul>
 					) : (
-						<p>Eligibility details for this edition will be shared soon.</p>
+						<p data-i18n="eligibility.pending" data-i18n-en="Eligibility details for this edition will be shared soon.">
+							Eligibility details for this edition will be shared soon.
+						</p>
 					)}
 				</>
 			) : (
-				<p>Eligibility details for the current edition will be shared soon.</p>
+				<p data-i18n="eligibility.pending" data-i18n-en="Eligibility details for the current edition will be shared soon.">
+					Eligibility details for the current edition will be shared soon.
+				</p>
 			)
 		}
 	</section>
 
 	<section aria-labelledby="fee">
-		<h2 id="fee">Fee</h2>
+		<h2 id="fee" data-i18n="eligibility.fee" data-i18n-en="Fee">Fee</h2>
 		{
 			feeLabel ? (
 				<>
-					<p><strong>{feeLabel}</strong></p>
-					{includedItems.length > 0 && <p>Included in the fee:</p>}
+					<p>
+						<strong
+							data-i18n="edition.fee.label"
+							data-i18n-en={feeLabel}
+							data-i18n-bg={feeLabelBg}
+						>{feeLabel}</strong>
+					</p>
+					{includedItems.length > 0 && (
+						<p data-i18n="eligibility.included" data-i18n-en="Included in the fee:">Included in the fee:</p>
+					)}
 					{includedItems.length > 0 && (
 						<ul>
-							{includedItems.map((item) => <li>{item}</li>)}
+							{includedItems.map((item, index) => (
+								<li data-i18n={`edition.fee.includes.${index}`} data-i18n-en={item}>{item}</li>
+							))}
 						</ul>
 					)}
 				</>
 			) : (
-				<p>Fee details for the {edition.data.year} edition will be announced soon.</p>
+				<p
+					data-i18n="eligibility.feePending"
+					data-i18n-en={`Fee details for the ${edition.data.year} edition will be announced soon.`}
+					data-year={edition.data.year}
+				>Fee details for the {edition.data.year} edition will be announced soon.</p>
 			)
 		}
 	</section>
@@ -70,15 +107,29 @@ const includedItems = edition.data.fee.includes.filter((item) => !isPendingConte
 	{
 		edition.data.livingCosts.length > 0 && (
 			<section aria-labelledby="living-costs">
-				<h2 id="living-costs">Indicative living costs</h2>
-				<p>Source figures for {edition.data.year}; confirm before relying on them.</p>
+				<h2 id="living-costs" data-i18n="eligibility.livingCosts" data-i18n-en="Indicative living costs">Indicative living costs</h2>
+				<p
+					data-i18n="eligibility.costSource"
+					data-i18n-en={`Source figures for ${edition.data.year}; confirm before relying on them.`}
+					data-year={edition.data.year}
+				>Source figures for {edition.data.year}; confirm before relying on them.</p>
 				<ul>
-					{edition.data.livingCosts.map((item) => (
+					{edition.data.livingCosts.map((item, index) => (
 						<li>
-							{item.item}: {new Intl.NumberFormat('en', {
-								style: 'currency',
-								currency: item.currency,
-							}).format(item.amount)}
+							<span
+								data-i18n={`edition.livingCosts.${index}.item`}
+								data-i18n-en={item.item}
+							>{item.item}</span>: <span
+								data-i18n="content.currency"
+								data-i18n-en={new Intl.NumberFormat('en', {
+									style: 'currency',
+									currency: item.currency,
+								}).format(item.amount)}
+								data-i18n-bg={new Intl.NumberFormat('bg-BG', {
+									style: 'currency',
+									currency: item.currency,
+								}).format(item.amount)}
+							></span>
 						</li>
 					))}
 				</ul>

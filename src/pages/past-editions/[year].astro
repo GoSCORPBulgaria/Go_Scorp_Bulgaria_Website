@@ -16,21 +16,43 @@ const { edition } = Astro.props;
 <SiteLayout
 	title={`Past Edition ${edition.data.year}`}
 	description={`A recap of the ${edition.data.year} GoSCORP Bulgaria edition.`}
+	titleKey="past.detailTitle"
+	descriptionKey="past.detailDescription"
+	translationParams={{ year: String(edition.data.year) }}
+	pageTranslations={edition.data.translations?.bg}
 >
 	<header class="page-intro">
-		<h1>{edition.data.year} edition</h1>
-		<p>{edition.data.theme}</p>
+		<h1
+			data-i18n="past.editionTitle"
+			data-i18n-en={`${edition.data.year} edition`}
+			data-year={edition.data.year}
+		>{edition.data.year} edition</h1>
+		<p
+			data-i18n="past.theme"
+			data-i18n-en={edition.data.theme}
+			data-i18n-bg={edition.data.translations?.bg['past.theme']}
+		>{edition.data.theme}</p>
 	</header>
 
 	<section aria-labelledby="cities">
-		<h2 id="cities">Host cities</h2>
+		<h2 id="cities" data-i18n="past.hostCities" data-i18n-en="Host cities">Host cities</h2>
 		<ul>
-			{edition.data.cities.map((city) => <li>{city}</li>)}
+			{edition.data.cities.map((city, index) => (
+				<li
+					data-i18n={`past.city.${index}`}
+					data-i18n-en={city}
+					data-i18n-bg={edition.data.translations?.bg[`past.city.${index}`]}
+				>{city}</li>
+			))}
 		</ul>
 	</section>
 
 	<section aria-labelledby="recap">
-		<h2 id="recap">Recap</h2>
-		<p>{edition.data.summary}</p>
+		<h2 id="recap" data-i18n="past.recap" data-i18n-en="Recap">Recap</h2>
+		<p
+			data-i18n="past.summary"
+			data-i18n-en={edition.data.summary}
+			data-i18n-bg={edition.data.translations?.bg['past.summary']}
+		>{edition.data.summary}</p>
 	</section>
 </SiteLayout>

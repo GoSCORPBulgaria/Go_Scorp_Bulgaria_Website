@@ -1,0 +1,180 @@
+messages:
+  meta.title.Home: Начало | GoSCORP Bulgaria
+  meta.description.Home: Научете повече за GoSCORP Bulgaria и разгледайте програмата за текущото издание.
+  meta.title.About: За нас | GoSCORP Bulgaria
+  meta.description.About: Научете повече за GoSCORP Bulgaria, мисията и повтарящите се цели на организацията.
+  meta.title.Program: Програма | GoSCORP Bulgaria
+  meta.description.Program: Разгледайте текущото издание на GoSCORP Bulgaria, градовете домакини и дейностите.
+  meta.title.Team: Екип | GoSCORP Bulgaria
+  meta.description.Team: Запознайте се с организационния комитет за текущото издание на GoSCORP Bulgaria.
+  meta.title.Eligibility & Fees: Допустимост и такси | GoSCORP Bulgaria
+  meta.description.Eligibility & Fees: Прегледайте изискванията за допустимост и таксата за текущото издание.
+  meta.title.Apply: Кандидатстване | GoSCORP Bulgaria
+  meta.description.Apply: Прегледайте информацията за допустимост и таксата за текущото издание на GoSCORP Bulgaria.
+  meta.title.Practical Guide: Практическо ръководство | GoSCORP Bulgaria
+  meta.description.Practical Guide: Информация за пътуване, визи, настаняване, транспорт и анулиране.
+  meta.title.Contact: Контакти | GoSCORP Bulgaria
+  meta.description.Contact: Свържете се с организационния комитет на GoSCORP Bulgaria и вижте информация за спешни случаи в България.
+  meta.title.Application received: Кандидатурата е получена | GoSCORP Bulgaria
+  meta.description.Application received: Вашият формуляр за кандидатстване беше изпратен.
+  meta.title.Past Editions: Минали издания | GoSCORP Bulgaria
+  meta.description.Past Editions: Разгледайте миналите издания на обменната програма GoSCORP Bulgaria.
+  past.title: Минали издания
+  past.intro: Разгледайте предишните издания на обменната програма GoSCORP Bulgaria.
+  past.empty: Все още няма добавени минали издания.
+  past.editionTitle: Издание {year}
+  past.detailTitle: Издание {year} | GoSCORP Bulgaria
+  past.detailDescription: Обобщение на изданието на GoSCORP Bulgaria за {year} г.
+  past.hostCities: Градове домакини
+  past.recap: Обобщение
+  site.skip: Към основното съдържание
+  site.navigation: Основна навигация и социални мрежи
+  site.social: Социални мрежи
+  site.language: Избор на език
+  site.backToTop: Към началото
+  site.switchEnglish: Превключи на английски
+  site.switchBulgarian: Превключи на български
+  nav.home: Начало
+  nav.program: Програма
+  nav.guide: Практическо ръководство
+  nav.apply: Кандидатстване
+  nav.team: Екип
+  nav.contact: Контакти
+  home.title: Начало
+  home.applicationInfo: Информация за кандидатстване
+  home.guideLink: Практическо ръководство
+  home.download: Изтегли поканата
+  home.exploreProgram: Разгледай програмата
+  home.hostCities: градове домакини
+  home.programDuration: продължителност на програмата
+  home.meetTeam: Запознайте се с екипа
+  home.organizers: Научете повече за организаторите
+  home.exploreBulgaria: Открий България
+  home.discoverCities: Открий градовете домакини
+  home.chooseCity: Изберете град, за да видите мястото му в програмата.
+  home.cityPending: Информацията за градовете домакини за издание {year} ще бъде обявена скоро.
+  home.jumpCity: Към град домакин
+  home.photos: Снимки от {city}
+  home.carousel: въртяща се галерия
+  home.slide: слайд {number} от {total}
+  home.slideRole: слайд
+  home.previousPhoto: Предишна снимка от {city}
+  home.nextPhoto: Следваща снимка от {city}
+  home.showPhoto: Покажи снимка {number} от {city}
+  home.thingsToDo: Какво да правите
+  home.highlights: Проект за акценти в програмата
+  about.title: За нас
+  about.heading: За GoSCORP Bulgaria
+  about.pending: Информация за организацията ще бъде публикувана скоро.
+  about.mission: Мисия
+  about.objectives: Цели
+  program.title: Програма
+  program.hostCities: Градове домакини
+  program.jumpCity: Към град домакин
+  program.highlights: Акценти в програмата
+  program.cityPending: Градовете домакини за издание {year} ще бъдат обявени скоро.
+  program.agenda: Дневна програма
+  program.agendaPending: Подробностите за програмата на издание {year} ще бъдат обявени скоро.
+  program.social: Социална програма
+  program.socialPending: Подробностите за социалната програма на издание {year} ще бъдат обявени скоро.
+  team.title: Екип
+  team.eyebrow: Организационен комитет · {year}
+  team.heading: Запознайте се с екипа
+  team.intro: Запознайте се с хората, които организират изданието на GoSCORP Bulgaria.
+  team.jump: Към екип
+  team.organizingCommittee: Организационен комитет
+  team.localCommittee: Местен организационен комитет
+  team.core: Основен екип
+  team.pending: Организационният комитет за {year} ще бъде обявен скоро.
+  eligibility.title: Допустимост и такси
+  eligibility.intro: Информация за допустимостта и таксите за {year}.
+  eligibility.heading: Допустимост
+  eligibility.pending: Подробностите за допустимостта за това издание ще бъдат публикувани скоро.
+  eligibility.fee: Такса
+  eligibility.included: "Включено в таксата:"
+  eligibility.feePending: Подробностите за таксата за издание {year} ще бъдат обявени скоро.
+  eligibility.livingCosts: Ориентировъчни разходи за живот
+  eligibility.costSource: Данни за {year}; потвърдете ги, преди да разчитате на тях.
+  apply.title: Кандидатстване
+  apply.heading: Кандидатствайте за {year}
+  apply.intro: Прегледайте изискванията и таксата, преди да кандидатствате.
+  apply.formLink: Към формуляра за кандидатстване
+  apply.pending: Кандидатстването за това издание ще започне, след като подробностите бъдат потвърдени.
+  apply.eligibility: Допустимост
+  apply.eligibilityPending: Подробностите за допустимостта за това издание ще бъдат публикувани скоро.
+  apply.fee: Такса
+  apply.feeSummary: Таксата за {year} е {fee}.
+  apply.feePending: Подробностите за таксата за издание {year} ще бъдат обявени скоро.
+  apply.fullEligibility: Вижте всички изисквания и такси
+  apply.form: Формуляр за кандидатстване
+  apply.preview: Това е предварителен преглед на формуляра за кандидатстване за {year} г. Подаването е изключено, докато не бъдат готови информацията за поверителност и настройките на таблицата и препращането.
+  apply.honeypot: "Оставете това поле празно:"
+  apply.applicantDetails: Данни за кандидата
+  apply.fullName: Трите имена
+  apply.email: Имейл адрес
+  apply.phone: Телефонен номер
+  apply.residence: Държава на пребиваване
+  apply.birthDate: Дата на раждане
+  apply.university: Университет или учебно заведение
+  apply.studyCountry: Държава на обучение
+  apply.applicantType: Тип кандидат
+  apply.selectOption: Изберете опция
+  apply.student: Студент по медицина, записан в момента
+  apply.graduate: Наскоро завършил медицина
+  apply.studyYear: Курс на обучение или дата на дипломиране
+  apply.experience: Опит в SCORP или в областта на правата на човека (незадължително)
+  apply.motivation: Мотивация
+  apply.visa: Ще ви е необходима ли виза за пътуване до България?
+  apply.yes: Да
+  apply.no: Не
+  apply.unsure: Не съм сигурен/сигурна
+  apply.dietary: Хранителни ограничения (незадължително)
+  apply.emergencyContact: Лице за контакт при спешен случай (име и данни за контакт)
+  apply.confirmations: Потвърждения
+  apply.feeConfirm: "Потвърждавам, че разбирам таксата за това издание: {fee}."
+  apply.cancellationPrefix: Прочетох
+  apply.cancellationLink: условията за анулиране
+  apply.eligibilityPrefix: Потвърждавам, че отговарям на
+  apply.eligibilityLink: критериите за допустимост
+  apply.consentPrefix: Съгласен/съгласна съм личните ми данни от кандидатурата да бъдат обработвани за това издание. Прочетете
+  apply.consentLink: информацията за поверителност
+  apply.submit: Подай кандидатура
+  apply.privacy: Информация за поверителност
+  apply.privacyPending: Информацията за поверителност за това издание ще бъде публикувана преди началото на кандидатстването.
+  practical.title: Практическо ръководство
+  practical.subtitle: Планирайте престоя си с GoSCORP Bulgaria.
+  practical.pending: Информацията за пътуването за това издание ще бъде споделена след потвърждение.
+  practical.topics: Теми в практическото ръководство
+  practical.visa: Виза
+  practical.currency: Валута
+  practical.accommodation: Настаняване
+  practical.transport: Транспорт
+  practical.cancellation: Анулиране
+  practical.plan: Планирайте престоя си
+  practical.visaGuidance: Информация за визи
+  practical.visaPending: Информацията за визите ще бъде актуализирана преди началото на кандидатстването.
+  practical.accommodationPending: Подробностите за настаняването за това издание ще бъдат споделени скоро.
+  practical.transportPending: Подробностите за транспорта за това издание ще бъдат споделени скоро.
+  practical.refund: възстановяване на суми
+  practical.officialVisa: Вижте официалната информация за визи за България
+  practical.refunds: Анулиране и възстановяване на суми
+  practical.refundsPending: Информацията за анулиране и възстановяване на суми за това издание ще бъде споделена скоро.
+  contact.title: Контакти
+  contact.heading: Свържете се с нас
+  contact.eyebrow: GoSCORP Bulgaria · {year}
+  contact.intro: Имате въпроси за обмена? Свържете се с екипа на GoSCORP.
+  contact.emergencyServices: Спешни служби в България
+  contact.call112: При спешен случай се обадете на 112
+  contact.emergencyInfo: 112 е безплатен и достъпен денонощно за спешни ситуации. Операторите могат да ви свържат с линейка, полиция, пожарна, планинска спасителна служба или морска спасителна служба.
+  contact.operatorInfo: Кажете на оператора името си, къде се намирате, какво се е случило и колко души са пострадали. Използвайте 112 само при спешни случаи, а не за обща информация.
+  contact.official112: Официална информация от Националната система 112 на България
+  contact.call: Обади се
+  contact.callEmergency: Обади се на спешните служби на 112
+  contact.team: Свържете се с екипа
+  contact.teamIntro: За въпроси относно текущото издание се свържете с член на екипа.
+  contact.pending: Данните за контакт с комитета за {year} ще бъдат обявени скоро.
+  contact.callPerson: Обади се на {name} на {phone}
+  thankYou.title: Кандидатурата е получена
+  thankYou.heading: Благодарим ви!
+  thankYou.message: Направихте смела първа крачка към значима промяна. Бъдете любознателни и изпълнени с надежда и следете пощата си за новини.
+  thankYou.home: Обратно към началната страница

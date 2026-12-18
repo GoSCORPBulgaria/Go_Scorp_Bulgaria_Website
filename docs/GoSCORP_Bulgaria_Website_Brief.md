@@ -81,7 +81,7 @@ Recommended data model — this is the backbone that makes the site reusable:
 3. **This Year's Program** *(current edition)* — theme, cities, dates, agenda, social program
 4. **Meet the Team** *(current edition)* — this year's OC, by role/city
 5. **Eligibility & Fees** — evergreen eligibility framework + current edition's fee/cost breakdown
-6. **Practical Info** — evergreen visa/logistics guidance + current edition's accommodation/transport specifics
+6. **Practical Guide** — evergreen visa/logistics guidance + current edition's accommodation/transport specifics
 7. **Apply** *(current edition)* — link/embed to this year's application intake
 8. **Past Editions** *(archive, empty at launch but structurally ready)* — recap of previous years once they exist
 9. **Contact** — evergreen contact structure + current edition's named contacts; Instagram link
@@ -172,7 +172,7 @@ All names below are this year's roster — confirm ambiguous pairings before pub
 
 **Mascot (likely evergreen):** "Lionardo Di Scorpio" — a plush lion-with-a-horn mascot for "the green team." Worth keeping as a recurring brand element across years even as the human team changes.
 
-## 6.6 Practical Info
+## 6.6 Practical Guide
 
 **Logistics 📅:** accommodation in student dormitories at each university (changes communicated but stay within amount paid); transportation between cities by bus/train, public transport within cities.
 

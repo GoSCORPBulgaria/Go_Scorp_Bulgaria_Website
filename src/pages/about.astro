@@ -12,12 +12,17 @@ const objectives = evergreen.organization.objectives.filter((item) => !isPending
 	description="Learn about GoSCORP Bulgaria, its mission, and its recurring objectives."
 >
 	<header class="page-intro">
-		<h1>About GoSCORP Bulgaria</h1>
+		<h1 data-i18n="about.heading" data-i18n-en="About GoSCORP Bulgaria">About GoSCORP Bulgaria</h1>
 		{
 			!isPendingContent(evergreen.organization.description) ? (
-				<p>{evergreen.organization.description}</p>
+				<p
+					data-i18n="evergreen.organization.description"
+					data-i18n-en={evergreen.organization.description}
+				>{evergreen.organization.description}</p>
 			) : (
-				<p>Organization details will be shared here soon.</p>
+				<p data-i18n="about.pending" data-i18n-en="Organization details will be shared here soon.">
+					Organization details will be shared here soon.
+				</p>
 			)
 		}
 	</header>
@@ -25,8 +30,11 @@ const objectives = evergreen.organization.objectives.filter((item) => !isPending
 	{
 		!isPendingContent(evergreen.organization.mission) && (
 			<section aria-labelledby="mission">
-				<h2 id="mission">Mission</h2>
-				<p>{evergreen.organization.mission}</p>
+				<h2 id="mission" data-i18n="about.mission" data-i18n-en="Mission">Mission</h2>
+				<p
+					data-i18n="evergreen.organization.mission"
+					data-i18n-en={evergreen.organization.mission}
+				>{evergreen.organization.mission}</p>
 			</section>
 		)
 	}
@@ -34,9 +42,14 @@ const objectives = evergreen.organization.objectives.filter((item) => !isPending
 	{
 		objectives.length > 0 && (
 			<section aria-labelledby="objectives">
-				<h2 id="objectives">Objectives</h2>
+				<h2 id="objectives" data-i18n="about.objectives" data-i18n-en="Objectives">Objectives</h2>
 				<ul>
-					{objectives.map((objective) => <li>{objective}</li>)}
+					{objectives.map((objective, index) => (
+						<li
+							data-i18n={`evergreen.organization.objectives.${index}`}
+							data-i18n-en={objective}
+						>{objective}</li>
+					))}
 				</ul>
 			</section>
 		)

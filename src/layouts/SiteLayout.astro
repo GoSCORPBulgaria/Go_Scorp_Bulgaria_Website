@@ -1,8 +1,10 @@
 ---
 import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
 import { ClientRouter } from 'astro:transitions';
 import '@fontsource-variable/montserrat/wght.css';
 import '@fontsource/marck-script/index.css';
+import { getCurrentEdition } from '../lib/current-edition';
 import { getEvergreenContent } from '../lib/site-content';
 import goscorpLogo from '../assets/brand/goscorp-bulgaria-logo.png';
 import lionardoMascot from '../assets/brand/mascot-lionardo.png';
@@ -11,44 +13,105 @@ interface Props {
 	title: string;
 	description: string;
 	ogImage?: string;
+	titleKey?: string;
+	descriptionKey?: string;
+	pageTranslations?: Record<string, string>;
+	translationParams?: Record<string, string>;
 }
 
-const { title, description, ogImage = '' } = Astro.props;
-const { organization } = await getEvergreenContent();
+const {
+	title,
+	description,
+	ogImage = '',
+	titleKey = `meta.title.${title}`,
+	descriptionKey = `meta.description.${title}`,
+	pageTranslations = {},
+	translationParams = {},
+} = Astro.props;
+const [evergreen, { edition, team }, locale] = await Promise.all([
+	getEvergreenContent(),
+	getCurrentEdition(),
+	getEntry('locales', 'bg'),
+]);
+if (!locale) throw new Error('Missing Bulgarian locale messages.');
+const { organization } = evergreen;
+const bgMessages = {
+	...locale.data.messages,
+	...evergreen.translations?.bg,
+	...edition.data.translations?.bg,
+	...team.data.translations?.bg,
+	...pageTranslations,
+};
 
 const navLinks = [
-	{ label: 'Home', href: '/', variant: 'home' },
-	{ label: 'Program', href: '/program/', variant: 'program' },
-	{ label: 'Practical Info', href: '/practical-info/', variant: 'practical-info' },
-	{ label: 'Apply', href: '/apply/', variant: 'apply' },
-	{ label: 'Team', href: '/team/', variant: 'team' },
-	{ label: 'Contact', href: '/contact/', variant: 'contact' },
+	{ label: 'Home', key: 'nav.home', href: '/', variant: 'home' },
+	{ label: 'Program', key: 'nav.program', href: '/program/', variant: 'program' },
+	{
+		label: 'Practical Guide',
+		key: 'nav.guide',
+		href: '/practical-info/',
+		variant: 'practical-info',
+	},
+	{ label: 'Apply', key: 'nav.apply', href: '/apply/', variant: 'apply' },
+	{ label: 'Team', key: 'nav.team', href: '/team/', variant: 'team' },
+	{ label: 'Contact', key: 'nav.contact', href: '/contact/', variant: 'contact' },
 ];
 
 const pageTitle = title === organization.name ? title : `${title} | ${organization.name}`;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-language="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
-		<meta name="description" content={description} />
+		<meta
+			name="description"
+			content={description}
+			data-i18n-key={descriptionKey}
+			data-i18n-en={description}
+			data-year={translationParams.year}
+		/>
 		<meta property="og:type" content="website" />
-		<meta property="og:title" content={pageTitle} />
-		<meta property="og:description" content={description} />
+		<meta
+			property="og:title"
+			content={pageTitle}
+			data-i18n-key={titleKey}
+			data-i18n-en={pageTitle}
+			data-year={translationParams.year}
+		/>
+		<meta
+			property="og:description"
+			content={description}
+			data-i18n-key={descriptionKey}
+			data-i18n-en={description}
+			data-year={translationParams.year}
+		/>
 		<meta property="og:image" content={ogImage} />
-		<title>{pageTitle}</title>
+		<title
+			data-i18n-key={titleKey}
+			data-i18n-en={pageTitle}
+			data-year={translationParams.year}
+		>{pageTitle}</title>
 		<ClientRouter fallback="animate" />
 	</head>
 	<body>
-		<a class="skip-link" href="#main-content">Skip to content</a>
+		<a
+			class="skip-link"
+			href="#main-content"
+			data-i18n="site.skip"
+			data-i18n-en="Skip to content"
+		>Skip to content</a>
 		<header id="page-top" class="site-header">
 			<div class="site-shell">
 				<a class="site-name" href="/">
 					<Image src={goscorpLogo} alt={organization.name} width={256} format="webp" />
 				</a>
-				<nav aria-label="Site navigation and social links">
+				<nav
+					aria-label="Site navigation and social links"
+					data-i18n-aria-label="site.navigation"
+					data-i18n-aria-label-en="Site navigation and social links"
+				>
 					<ul class="site-nav__links">
 						{navLinks.map((link) => (
 							<li>
@@ -57,7 +120,11 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 									href={link.href}
 									aria-current={Astro.url.pathname === link.href ? 'page' : undefined}
 								>
-									<span class="site-nav__label">{link.label}</span>
+									<span
+										class="site-nav__label"
+										data-i18n={link.key}
+										data-i18n-en={link.label}
+									>{link.label}</span>
 									<Image
 										class="site-nav__mascot"
 										src={lionardoMascot}
@@ -70,7 +137,12 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 							</li>
 						))}
 					</ul>
-					<ul class="site-nav__social" aria-label="Social media">
+					<ul
+						class="site-nav__social"
+						aria-label="Social media"
+						data-i18n-aria-label="site.social"
+						data-i18n-aria-label-en="Social media"
+					>
 						<li>
 							<a
 								class="site-nav__social-link"
@@ -100,19 +172,183 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 							</a>
 						</li>
 					</ul>
+					<div
+						class="language-toggle"
+						role="group"
+						aria-label="Choose language"
+						data-i18n-aria-label="site.language"
+						data-i18n-aria-label-en="Choose language"
+						data-language-toggle
+					>
+						<span class="language-toggle__indicator" aria-hidden="true"></span>
+						<button
+							class="language-toggle__option"
+							type="button"
+							data-language-choice="en"
+							aria-label="Switch to English"
+							data-i18n-aria-label="site.switchEnglish"
+							data-i18n-aria-label-en="Switch to English"
+							aria-pressed="true"
+						>ENG</button>
+						<button
+							class="language-toggle__option"
+							type="button"
+							data-language-choice="bg"
+							aria-label="Switch to Bulgarian"
+							data-i18n-aria-label="site.switchBulgarian"
+							data-i18n-aria-label-en="Switch to Bulgarian"
+							aria-pressed="false"
+						>BG</button>
+					</div>
 				</nav>
 			</div>
 		</header>
 		<main id="main-content" class="site-shell" transition:animate="fade">
 			<slot />
 		</main>
-		<a class="back-to-top" href="#page-top" aria-label="Back to top">
+		<a
+			class="back-to-top"
+			href="#page-top"
+			aria-label="Back to top"
+			data-i18n-aria-label="site.backToTop"
+			data-i18n-aria-label-en="Back to top"
+		>
 			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 				<path d="M12 19V5m-7 7 7-7 7 7" />
 			</svg>
 		</a>
 	</body>
 </html>
+
+<script define:vars={{ bgMessages }}>
+	const languageStorageKey = 'goscorp-language';
+	const languageTransitionDuration = 140;
+	let activeLanguage = document.documentElement.dataset.language ?? 'en';
+	let languageSwitchTimer;
+
+	function formatTranslation(template, element, language) {
+		const suffix = language === 'bg' ? 'Bg' : 'En';
+		return template.replace(
+			/\{([a-zA-Z]+)\}/g,
+			(_, name) => element.dataset[`${name}${suffix}`] ?? element.dataset[name] ?? '',
+		);
+	}
+
+	function applyLanguage(language) {
+		const selectedLanguage = language === 'bg' ? 'bg' : 'en';
+		activeLanguage = selectedLanguage;
+		document.documentElement.lang = selectedLanguage;
+		document.documentElement.dataset.language = selectedLanguage;
+
+		document.querySelectorAll('[data-i18n]').forEach((element) => {
+			const key = element.dataset.i18n;
+			const english = element.dataset.i18nEn ?? element.textContent ?? '';
+			const translated = element.dataset.i18nBg ?? bgMessages[key];
+			const template = selectedLanguage === 'bg' ? translated ?? english : english;
+			element.textContent = formatTranslation(template, element, selectedLanguage);
+		});
+
+		document.querySelectorAll('[data-i18n-key]').forEach((element) => {
+			const key = element.dataset.i18nKey;
+			const english = element.dataset.i18nEn ?? '';
+			const translated = bgMessages[key];
+			const value = formatTranslation(
+				selectedLanguage === 'bg' ? translated ?? english : english,
+				element,
+				selectedLanguage,
+			);
+			if (element instanceof HTMLMetaElement) element.content = value;
+			else if (element instanceof HTMLTitleElement) element.textContent = value;
+		});
+
+		for (const attribute of ['aria-label', 'aria-roledescription', 'alt', 'title', 'placeholder']) {
+			const suffix = attribute
+				.split('-')
+				.map((part, index) => (index === 0 ? part : part[0].toUpperCase() + part.slice(1)))
+				.join('');
+			document.querySelectorAll(`[data-i18n-${attribute}]`).forEach((element) => {
+				const key = element.dataset[`i18n${suffix[0].toUpperCase()}${suffix.slice(1)}`];
+				const english =
+					element.dataset[`i18n${suffix[0].toUpperCase()}${suffix.slice(1)}En`] ??
+					element.getAttribute(attribute) ??
+					'';
+				const translated = element.dataset[`i18n${suffix[0].toUpperCase()}${suffix.slice(1)}Bg`] ??
+					bgMessages[key];
+				const value =
+					selectedLanguage === 'bg' ? translated ?? english : english;
+				element.setAttribute(
+					attribute,
+					formatTranslation(value, element, selectedLanguage),
+				);
+			});
+		}
+
+		document.querySelectorAll('[data-language-choice]').forEach((button) => {
+			button.setAttribute(
+				'aria-pressed',
+				String(button.dataset.languageChoice === selectedLanguage),
+			);
+		});
+	}
+
+	function initializeLanguage() {
+		window.clearTimeout(languageSwitchTimer);
+		document.querySelectorAll('.is-language-changing').forEach((element) => {
+			element.classList.remove('is-language-changing');
+		});
+		applyLanguage(localStorage.getItem(languageStorageKey) ?? 'en');
+	}
+
+	function setLanguage(language) {
+		const selectedLanguage = language === 'bg' ? 'bg' : 'en';
+		if (selectedLanguage === activeLanguage) return;
+
+		activeLanguage = selectedLanguage;
+		localStorage.setItem(languageStorageKey, selectedLanguage);
+		window.clearTimeout(languageSwitchTimer);
+		const transitionElements = [
+			...document.querySelectorAll('#main-content, .site-nav__links'),
+		];
+		if (
+			transitionElements.length === 0 ||
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		) {
+			applyLanguage(selectedLanguage);
+			return;
+		}
+
+		transitionElements.forEach((element) => {
+			element.classList.add('is-language-changing');
+		});
+		languageSwitchTimer = window.setTimeout(() => {
+			applyLanguage(selectedLanguage);
+			requestAnimationFrame(() => {
+				transitionElements.forEach((element) => {
+					element.classList.remove('is-language-changing');
+				});
+			});
+		}, languageTransitionDuration);
+	}
+
+	document.addEventListener('click', (event) => {
+		if (!(event.target instanceof Element)) return;
+		const toggle = event.target.closest('[data-language-toggle]');
+		if (!toggle) return;
+
+		const option = event.target.closest('[data-language-choice]');
+		const optionLanguage = option?.dataset.languageChoice;
+		const language =
+			optionLanguage === 'bg' || optionLanguage === 'en'
+				? optionLanguage
+				: activeLanguage === 'bg'
+					? 'en'
+					: 'bg';
+		setLanguage(language);
+	});
+
+	document.addEventListener('astro:page-load', initializeLanguage);
+	initializeLanguage();
+</script>
 
 <script>
 	let backToTopObserver: IntersectionObserver | undefined;
@@ -404,6 +640,65 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 		border-left: 1px solid var(--color-border);
 	}
 
+	.language-toggle {
+		--language-option-width: 3.2rem;
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(2, var(--language-option-width));
+		padding: 0.2rem;
+		border: 1px solid var(--color-gold);
+		border-radius: 999px;
+		background: var(--color-cream);
+		cursor: pointer;
+	}
+
+	.language-toggle__indicator {
+		position: absolute;
+		z-index: 0;
+		inset: 0.2rem auto 0.2rem 0.2rem;
+		width: var(--language-option-width);
+		border-radius: 999px;
+		background: var(--color-forest);
+		pointer-events: none;
+		transition: transform 240ms ease;
+	}
+
+	html[data-language='bg'] .language-toggle__indicator {
+		transform: translateX(var(--language-option-width));
+	}
+
+	.site-header nav .language-toggle__option {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		width: var(--language-option-width);
+		min-height: 2rem;
+		place-items: center;
+		padding: 0.35rem 0.65rem;
+		border: 0;
+		border-radius: 999px;
+		background: transparent;
+		color: var(--color-forest);
+		font-size: 0.75rem;
+		font-weight: 750;
+		cursor: pointer;
+		transition: color 140ms ease 100ms;
+	}
+
+	.site-header nav .language-toggle__option[aria-pressed='true'] {
+		color: var(--color-cream);
+	}
+
+	#main-content,
+	.site-nav__links {
+		transition: opacity 140ms ease;
+	}
+
+	#main-content.is-language-changing,
+	.site-nav__links.is-language-changing {
+		opacity: 0.2;
+	}
+
 	.site-nav__social-link svg {
 		display: block;
 		width: 1.3rem;
@@ -545,7 +840,11 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 		.site-header nav a,
 		.site-nav__label,
 		.site-nav__mascot,
-		.site-name img {
+		.site-name img,
+		.language-toggle__indicator,
+		.site-header nav .language-toggle__option,
+		#main-content,
+		.site-nav__links {
 			transition: none;
 		}
 

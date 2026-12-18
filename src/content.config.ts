@@ -5,6 +5,9 @@ import { z } from 'astro/zod';
 const evergreen = defineCollection({
 	loader: glob({ base: './src/content/evergreen', pattern: '**/*.yaml' }),
 	schema: z.object({
+		translations: z
+			.object({ bg: z.record(z.string(), z.string()) })
+			.optional(),
 		organization: z.object({
 			name: z.string().min(1),
 			description: z.string().min(1),
@@ -40,6 +43,9 @@ const evergreen = defineCollection({
 const editions = defineCollection({
 	loader: glob({ base: './src/content/editions', pattern: '**/*.yaml' }),
 	schema: z.object({
+		translations: z
+			.object({ bg: z.record(z.string(), z.string()) })
+			.optional(),
 		year: z.number().int(),
 		title: z.string().min(1),
 		editionNumber: z.number().int().positive().optional(),
@@ -111,6 +117,9 @@ const editions = defineCollection({
 const team = defineCollection({
 	loader: glob({ base: './src/content/team', pattern: '**/*.yaml' }),
 	schema: z.object({
+		translations: z
+			.object({ bg: z.record(z.string(), z.string()) })
+			.optional(),
 		year: z.number().int(),
 		members: z
 			.array(
@@ -134,6 +143,9 @@ const team = defineCollection({
 const pastEditions = defineCollection({
 	loader: glob({ base: './src/content/past-editions', pattern: '**/*.yaml' }),
 	schema: z.object({
+		translations: z
+			.object({ bg: z.record(z.string(), z.string()) })
+			.optional(),
 		year: z.number().int(),
 		theme: z.string().min(1),
 		cities: z.array(z.string().min(1)),
@@ -162,4 +174,11 @@ const admins = defineCollection({
 	}),
 });
 
-export const collections = { evergreen, editions, team, pastEditions, settings, admins };
+const locales = defineCollection({
+	loader: glob({ base: './src/content/locales', pattern: '**/*.yaml' }),
+	schema: z.object({
+		messages: z.record(z.string(), z.string()),
+	}),
+});
+
+export const collections = { evergreen, editions, team, pastEditions, settings, admins, locales };

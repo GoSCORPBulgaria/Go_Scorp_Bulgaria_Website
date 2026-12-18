@@ -1,3 +1,22 @@
+translations:
+  bg:
+    evergreen.organization.description: "TODO(confirm): потвърдете с ръководителя на проекта описанието на организацията."
+    evergreen.organization.mission: "TODO(confirm): потвърдете с ръководителя на проекта мисията на организацията."
+    evergreen.organization.objectives.0: "TODO(confirm): потвърдете кои цели са постоянни, а не се отнасят само за изданието през 2026 г."
+    evergreen.eligibility.status: "TODO(confirm): потвърдете, че тези критерии са постоянната политика за допустимост."
+    evergreen.eligibility.criteria.0: Студенти по медицина, записани в програма по медицина в признато учебно заведение.
+    evergreen.eligibility.criteria.1: Наскоро завършили медицина, дипломирани през последните шест месеца.
+    evergreen.eligibility.criteria.2: Опитът в SCORP или в областта на правата на човека е предимство, но не е задължителен.
+    evergreen.visa.status: "TODO(confirm): проверете актуалните изисквания за България и Шенген преди публикуване."
+    evergreen.visa.summary: България е част от Шенгенското пространство; кандидатите трябва да проверят официалните изисквания за визи.
+    evergreen.currencyNote: България използва еврото като национална валута; старите левове вече не се приемат.
+    evergreen.cancellationPolicy.status: "TODO(confirm): потвърдете, че рамката за възстановяване на суми е постоянна политика."
+    evergreen.cancellationPolicy.refundTerms.0.condition: Анулиране от участника преди първия потвърден краен срок
+    evergreen.cancellationPolicy.refundTerms.1.condition: Анулиране от участника през втория потвърден период
+    evergreen.cancellationPolicy.refundTerms.2.condition: Анулиране от участника през третия потвърден период
+    evergreen.cancellationPolicy.refundTerms.3.condition: Анулиране от участника след последния потвърден краен срок
+    evergreen.cancellationPolicy.refundTerms.4.condition: Анулиране от организационния комитет преди началото на програмата
+    evergreen.cancellationPolicy.refundTerms.5.condition: Анулиране от организационния комитет поради непреодолима сила
 organization:
   name: GoSCORP Bulgaria
   description: "TODO(confirm): confirm the recurring organization description and mission with the project owner."
