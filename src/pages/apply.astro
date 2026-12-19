@@ -1,80 +1,192 @@
 ---
+import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCurrentEdition } from '../lib/current-edition';
 import { getEvergreenContent } from '../lib/site-content';
+import { isPendingContent } from '../lib/content-display';
+import varnaBoats from '../assets/brand/apply-hero-varna-boats.jpg';
 
 const [{ edition }, evergreen] = await Promise.all([
 	getCurrentEdition(),
 	getEvergreenContent(),
 ]);
-const currency = new Intl.NumberFormat('en', {
-	style: 'currency',
-	currency: edition.data.fee.currency,
-});
+const feeAmount = edition.data.fee.amount;
+const feeCurrency = edition.data.fee.currency;
+const feeLabel =
+	typeof feeAmount === 'number' && feeCurrency
+		? new Intl.NumberFormat('en', { style: 'currency', currency: feeCurrency }).format(feeAmount)
+		: undefined;
+const feeLabelBg =
+	typeof feeAmount === 'number' && feeCurrency
+		? new Intl.NumberFormat('bg-BG', { style: 'currency', currency: feeCurrency }).format(feeAmount)
+		: undefined;
+const eligibilityConfirmed = !isPendingContent(evergreen.eligibility.status);
+const eligibilityCriteria = evergreen.eligibility.criteria.filter(
+	(criterion) => !isPendingContent(criterion),
+);
+const applicationReady = Boolean(
+	feeLabel &&
+		eligibilityConfirmed &&
+		!isPendingContent(edition.data.cancellationSchedule.status) &&
+		edition.data.applicationData.sheetId &&
+		edition.data.applicationData.relayEndpoint &&
+		!isPendingContent(edition.data.applicationData.dataRetentionNote),
+);
 ---
 
 <SiteLayout
 	title="Apply"
 	description="Review eligibility and fee information for the current GoSCORP Bulgaria edition."
 >
-	<header class="page-intro">
-		<h1>Apply for {edition.data.year}</h1>
-		<p>Review the eligibility and fee details before applying.</p>
+	<header class="apply-hero">
+		<Image
+			class="apply-hero__artwork"
+			src={varnaBoats}
+			alt=""
+			widths={[320, 480, 612]}
+			sizes="(min-width: 72rem) 70rem, calc(100vw - 2rem)"
+			format="webp"
+			loading="eager"
+		/>
+		<div class="apply-hero__tint" aria-hidden="true"></div>
+		<div class="apply-hero__content">
+			<p class="apply-hero__eyebrow">{edition.data.title}</p>
+			<h1
+				data-i18n="apply.heading"
+				data-i18n-en={`Apply for ${edition.data.year}`}
+				data-year={edition.data.year}
+			>Apply for {edition.data.year}</h1>
+			<p data-i18n="apply.intro" data-i18n-en="Review the eligibility and fee details before applying.">
+				Review the eligibility and fee details before applying.
+			</p>
+			{
+				applicationReady ? (
+					<a class="apply-hero__action" href="#application-form-heading">
+						<span data-i18n="apply.formLink" data-i18n-en="Go to the application form">
+							Go to the application form
+						</span>
+					</a>
+				) : (
+					<p data-i18n="apply.pending" data-i18n-en="Applications for this edition will open when the details are confirmed.">
+						Applications for this edition will open when the details are confirmed.
+					</p>
+				)
+			}
+		</div>
 	</header>
 
-	<section aria-labelledby="eligibility-summary">
-		<h2 id="eligibility-summary">Eligibility</h2>
-		<p class="notice">{evergreen.eligibility.status}</p>
-		<ul>
-			{evergreen.eligibility.criteria.map((criterion) => <li>{criterion}</li>)}
-		</ul>
-	</section>
+	<div class="apply-summary">
+		<section class="apply-summary__card" aria-labelledby="eligibility-summary">
+			<h2 id="eligibility-summary" data-i18n="apply.eligibility" data-i18n-en="Eligibility">Eligibility</h2>
+			{
+				eligibilityConfirmed ? (
+					<>
+						<p class="notice" data-i18n="evergreen.eligibility.status" data-i18n-en={evergreen.eligibility.status}>
+							{evergreen.eligibility.status}
+						</p>
+						{eligibilityCriteria.length > 0 ? (
+							<ul>
+								{eligibilityCriteria.map((criterion, index) => (
+									<li data-i18n={`evergreen.eligibility.criteria.${index}`} data-i18n-en={criterion}>
+										{criterion}
+									</li>
+								))}
+							</ul>
+						) : (
+							<p data-i18n="eligibility.pending" data-i18n-en="Eligibility details for this edition will be shared soon.">
+								Eligibility details for this edition will be shared soon.
+							</p>
+						)}
+					</>
+				) : (
+					<p data-i18n="eligibility.pending" data-i18n-en="Eligibility details for this edition will be shared soon.">
+						Eligibility details for this edition will be shared soon.
+					</p>
+				)
+			}
+		</section>
 
-	<section aria-labelledby="fee-summary">
-		<h2 id="fee-summary">Fee</h2>
-		<p>The fee for {edition.data.year} is <strong>{currency.format(edition.data.fee.amount)}</strong>.</p>
-		<p><a href="/eligibility-fees/">View full eligibility and fee details</a></p>
-	</section>
+		<section class="apply-summary__card" aria-labelledby="fee-summary">
+			<h2 id="fee-summary" data-i18n="apply.fee" data-i18n-en="Fee">Fee</h2>
+			<p
+				data-i18n={feeLabel ? 'apply.feeSummary' : 'apply.feePending'}
+				data-i18n-en={feeLabel
+					? `The fee for ${edition.data.year} is ${feeLabel}.`
+					: `Fee details for the ${edition.data.year} edition will be announced soon.`}
+				data-year={edition.data.year}
+				data-fee={feeLabel}
+				data-fee-bg={feeLabelBg}
+			>
+				{feeLabel
+					? `The fee for ${edition.data.year} is ${feeLabel}.`
+					: `Fee details for the ${edition.data.year} edition will be announced soon.`}
+			</p>
+			<p>
+				<a class="apply-summary__action" href="/eligibility-fees/">
+					<span data-i18n="apply.fullEligibility" data-i18n-en="View full eligibility and fee details">
+						View full eligibility and fee details
+					</span>
+				</a>
+			</p>
+		</section>
+	</div>
 
-	<section aria-labelledby="application-form-heading">
-		<h2 id="application-form-heading">Application form</h2>
-		<p class="notice">
-			Draft application fields — confirm the field list and privacy wording with the organizing
-			committee before opening applications.
-		</p>
-
+	<section class="application-section" aria-labelledby="application-form-heading">
+		<h2 id="application-form-heading" data-i18n="apply.form" data-i18n-en="Application form">Application form</h2>
+		{
+			!applicationReady && (
+				<p class="notice" id="application-form-status">
+					<span
+						data-i18n="apply.preview"
+						data-i18n-en={`This is a preview of the ${edition.data.year} application form. Submissions are disabled until its privacy information and Sheet/relay setup are ready.`}
+						data-year={edition.data.year}
+					>
+						This is a preview of the {edition.data.year} application form. Submissions are disabled until its privacy
+						information and Sheet/relay setup are ready.
+					</span>
+				</p>
+			)
+		}
 		<form
+			class="application-form"
+			data-astro-reload
 			name="apply"
-			method="POST"
-			action="/thank-you/"
-			data-netlify="true"
-			netlify-honeypot="bot-field"
+			method={applicationReady ? 'POST' : undefined}
+			action={applicationReady ? '/thank-you/' : undefined}
+			data-netlify={applicationReady ? 'true' : undefined}
+			netlify-honeypot={applicationReady ? 'bot-field' : undefined}
+			aria-describedby={!applicationReady ? 'application-form-status' : undefined}
 		>
-			<input type="hidden" name="form-name" value="apply" />
-			<input type="hidden" name="edition-year" value={edition.data.year} />
+			<input type="hidden" name="form-name" value="apply" disabled={!applicationReady} />
+			<input
+				type="hidden"
+				name="edition-year"
+				value={edition.data.year}
+				disabled={!applicationReady}
+			/>
 			<p hidden>
 				<label>
-					Leave this field empty:
-					<input name="bot-field" />
+					<span data-i18n="apply.honeypot" data-i18n-en="Leave this field empty:">Leave this field empty:</span>
+					<input name="bot-field" disabled={!applicationReady} />
 				</label>
 			</p>
 
-			<fieldset>
-				<legend>Applicant details</legend>
+			<fieldset class="application-form__applicant" disabled={!applicationReady}>
+				<legend data-i18n="apply.applicantDetails" data-i18n-en="Applicant details">Applicant details</legend>
 				<p>
-					<label for="full-name">Full name</label>
+					<label for="full-name" data-i18n="apply.fullName" data-i18n-en="Full name">Full name</label>
 					<input id="full-name" name="full-name" type="text" autocomplete="name" required />
 				</p>
 				<p>
-					<label for="email">Email address</label>
+					<label for="email" data-i18n="apply.email" data-i18n-en="Email address">Email address</label>
 					<input id="email" name="email" type="email" autocomplete="email" required />
 				</p>
 				<p>
-					<label for="phone">Phone number</label>
+					<label for="phone" data-i18n="apply.phone" data-i18n-en="Phone number">Phone number</label>
 					<input id="phone" name="phone" type="tel" autocomplete="tel" required />
 				</p>
 				<p>
-					<label for="country-of-residence">Country of residence</label>
+					<label for="country-of-residence" data-i18n="apply.residence" data-i18n-en="Country of residence">Country of residence</label>
 					<input
 						id="country-of-residence"
 						name="country-of-residence"
@@ -84,27 +196,27 @@ const currency = new Intl.NumberFormat('en', {
 					/>
 				</p>
 				<p>
-					<label for="date-of-birth">Date of birth</label>
+					<label for="date-of-birth" data-i18n="apply.birthDate" data-i18n-en="Date of birth">Date of birth</label>
 					<input id="date-of-birth" name="date-of-birth" type="date" required />
 				</p>
 				<p>
-					<label for="university">University or institution</label>
+					<label for="university" data-i18n="apply.university" data-i18n-en="University or institution">University or institution</label>
 					<input id="university" name="university" type="text" required />
 				</p>
 				<p>
-					<label for="country-of-study">Country of study</label>
+					<label for="country-of-study" data-i18n="apply.studyCountry" data-i18n-en="Country of study">Country of study</label>
 					<input id="country-of-study" name="country-of-study" type="text" required />
 				</p>
 				<p>
-					<label for="applicant-type">Applicant type</label>
+					<label for="applicant-type" data-i18n="apply.applicantType" data-i18n-en="Applicant type">Applicant type</label>
 					<select id="applicant-type" name="applicant-type" required>
-						<option value="">Select an option</option>
-						<option value="enrolled-student">Currently enrolled medical student</option>
-						<option value="recent-graduate">Recent medical graduate</option>
+						<option value="" data-i18n="apply.selectOption" data-i18n-en="Select an option">Select an option</option>
+						<option value="enrolled-student" data-i18n="apply.student" data-i18n-en="Currently enrolled medical student">Currently enrolled medical student</option>
+						<option value="recent-graduate" data-i18n="apply.graduate" data-i18n-en="Recent medical graduate">Recent medical graduate</option>
 					</select>
 				</p>
 				<p>
-					<label for="study-year-or-graduation">Year of study or graduation date</label>
+					<label for="study-year-or-graduation" data-i18n="apply.studyYear" data-i18n-en="Year of study or graduation date">Year of study or graduation date</label>
 					<input
 						id="study-year-or-graduation"
 						name="study-year-or-graduation"
@@ -112,39 +224,44 @@ const currency = new Intl.NumberFormat('en', {
 						required
 					/>
 				</p>
-				<p>
-					<label for="scorp-experience">SCORP or human-rights experience (optional)</label>
+				<p class="application-form__wide">
+					<label for="scorp-experience" data-i18n="apply.experience" data-i18n-en="SCORP or human-rights experience (optional)">SCORP or human-rights experience (optional)</label>
 					<textarea id="scorp-experience" name="scorp-experience" rows="4"></textarea>
 				</p>
-				<p>
-					<label for="motivation">Motivation</label>
+				<p class="application-form__wide">
+					<label for="motivation" data-i18n="apply.motivation" data-i18n-en="Motivation">Motivation</label>
 					<textarea id="motivation" name="motivation" rows="6" required></textarea>
 				</p>
 				<p>
-					<label for="visa-requirement">Will you require a visa to travel to Bulgaria?</label>
+					<label for="visa-requirement" data-i18n="apply.visa" data-i18n-en="Will you require a visa to travel to Bulgaria?">Will you require a visa to travel to Bulgaria?</label>
 					<select id="visa-requirement" name="visa-requirement" required>
-						<option value="">Select an option</option>
-						<option value="yes">Yes</option>
-						<option value="no">No</option>
-						<option value="unsure">Unsure</option>
+						<option value="" data-i18n="apply.selectOption" data-i18n-en="Select an option">Select an option</option>
+						<option value="yes" data-i18n="apply.yes" data-i18n-en="Yes">Yes</option>
+						<option value="no" data-i18n="apply.no" data-i18n-en="No">No</option>
+						<option value="unsure" data-i18n="apply.unsure" data-i18n-en="Unsure">Unsure</option>
 					</select>
 				</p>
-				<p>
-					<label for="dietary-restrictions">Dietary restrictions (optional)</label>
+				<p class="application-form__wide">
+					<label for="dietary-restrictions" data-i18n="apply.dietary" data-i18n-en="Dietary restrictions (optional)">Dietary restrictions (optional)</label>
 					<textarea id="dietary-restrictions" name="dietary-restrictions" rows="3"></textarea>
 				</p>
 				<p>
-					<label for="emergency-contact">Emergency contact (name and contact details)</label>
+					<label for="emergency-contact" data-i18n="apply.emergencyContact" data-i18n-en="Emergency contact (name and contact details)">Emergency contact (name and contact details)</label>
 					<input id="emergency-contact" name="emergency-contact" type="text" required />
 				</p>
 			</fieldset>
 
-			<fieldset>
-				<legend>Confirmations</legend>
+			<fieldset class="application-form__confirmations" disabled={!applicationReady}>
+				<legend data-i18n="apply.confirmations" data-i18n-en="Confirmations">Confirmations</legend>
 				<p>
 					<input id="fee-understood" name="fee-understood" type="checkbox" value="yes" required />
 					<label for="fee-understood">
-						I understand the fee for this edition is {currency.format(edition.data.fee.amount)}.
+						<span
+							data-i18n="apply.feeConfirm"
+							data-i18n-en={`I understand the fee for this edition is ${feeLabel}.`}
+							data-fee={feeLabel}
+							data-fee-bg={feeLabelBg}
+						>I understand the fee for this edition is {feeLabel}.</span>
 					</label>
 				</p>
 				<p>
@@ -156,7 +273,8 @@ const currency = new Intl.NumberFormat('en', {
 						required
 					/>
 					<label for="cancellation-policy-read">
-						I have read the <a href="/practical-info/#cancellation">cancellation policy</a>.
+						<span data-i18n="apply.cancellationPrefix" data-i18n-en="I have read the">I have read the</span>
+						{' '}<a href="/practical-info/#cancellation" data-i18n="apply.cancellationLink" data-i18n-en="cancellation policy">cancellation policy</a>.
 					</label>
 				</p>
 				<p>
@@ -168,7 +286,8 @@ const currency = new Intl.NumberFormat('en', {
 						required
 					/>
 					<label for="eligibility-confirmed">
-						I confirm that I meet the <a href="/eligibility-fees/#eligibility">eligibility criteria</a>.
+						<span data-i18n="apply.eligibilityPrefix" data-i18n-en="I confirm that I meet the">I confirm that I meet the</span>
+						{' '}<a href="/eligibility-fees/#eligibility" data-i18n="apply.eligibilityLink" data-i18n-en="eligibility criteria">eligibility criteria</a>.
 					</label>
 				</p>
 				<p>
@@ -180,23 +299,262 @@ const currency = new Intl.NumberFormat('en', {
 						required
 					/>
 					<label for="data-processing-consent">
-						I consent to my application data being processed for this edition. Read the
-						<a href="#privacy">privacy information</a>.
+						<span data-i18n="apply.consentPrefix" data-i18n-en="I consent to my application data being processed for this edition. Read the">
+							I consent to my application data being processed for this edition. Read the
+						</span>{' '}
+						<a href="#privacy" data-i18n="apply.consentLink" data-i18n-en="privacy information">privacy information</a>.
 					</label>
 				</p>
 			</fieldset>
 
-			<p><button type="submit">Submit application</button></p>
+			<p class="application-form__submit">
+				<button type="submit" disabled={!applicationReady} data-i18n="apply.submit" data-i18n-en="Submit application">Submit application</button>
+			</p>
 		</form>
 	</section>
 
-	<section id="privacy" aria-labelledby="privacy-heading">
-		<h2 id="privacy-heading">Privacy information</h2>
+	<section id="privacy" class="privacy-section" aria-labelledby="privacy-heading">
+		<h2 id="privacy-heading" data-i18n="apply.privacy" data-i18n-en="Privacy information">Privacy information</h2>
 		<p class="notice">
-			TODO(confirm): Before opening applications, confirm the privacy notice and consent wording
-			with IFMSA and the organizing committee, including who is responsible for the data, how it
-			will be used, who can access it, and how long it will be retained. Netlify Forms also keeps a
-			copy of submissions; see the project decision record.
+			<span data-i18n="apply.privacyPending" data-i18n-en="Privacy information for this edition will be published before applications open.">
+				Privacy information for this edition will be published before applications open.
+			</span>
 		</p>
 	</section>
 </SiteLayout>
+
+<style>
+	.apply-hero {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		align-content: center;
+		min-height: clamp(20rem, 42vw, 26rem);
+		margin-bottom: 2rem;
+		padding: clamp(1.75rem, 5vw, 3.25rem);
+		overflow: hidden;
+		border-radius: 1.25rem;
+		background: var(--color-forest);
+		color: var(--color-cream);
+	}
+
+	.apply-hero__artwork,
+	.apply-hero__tint {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.apply-hero__artwork {
+		object-fit: cover;
+		object-position: center 56%;
+	}
+
+	.apply-hero__tint {
+		background: linear-gradient(110deg, rgb(24 54 44 / 64%), rgb(24 54 44 / 50%));
+	}
+
+	.apply-hero__content {
+		width: min(100%, 55rem);
+	}
+
+	.apply-hero__eyebrow {
+		margin: 0 0 0.5rem;
+		color: var(--color-gold);
+		font-size: 0.9rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.apply-hero h1 {
+		margin: 0;
+		color: var(--color-cream);
+	}
+
+	.apply-hero > p:not(.apply-hero__eyebrow) {
+		max-width: 55ch;
+		margin: 0.75rem 0 0;
+	}
+
+	.apply-hero__action {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		margin-top: 1.25rem;
+		padding: 0.6rem 1rem;
+		border-radius: 999px;
+		background: var(--color-cream);
+		color: var(--color-forest);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.apply-hero__action:hover {
+		background: var(--color-gold);
+	}
+
+	.apply-summary {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.apply-summary__card {
+		padding: clamp(1.25rem, 3vw, 1.75rem);
+		border: 1px solid var(--color-border);
+		border-radius: 1rem;
+		background: #fff;
+		box-shadow: 0 0.5rem 1.5rem rgb(15 35 28 / 7%);
+	}
+
+	.apply-summary__card h2 {
+		margin-top: 0;
+	}
+
+	.apply-summary__action {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		padding: 0.6rem 1rem;
+		border-radius: 0.5rem;
+		background: var(--color-forest);
+		color: var(--color-cream);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.apply-summary__action:hover {
+		background: var(--color-deep-sage);
+	}
+
+	.application-section {
+		margin-top: 2.5rem;
+	}
+
+	.application-section > h2 {
+		margin-bottom: 0.75rem;
+		scroll-margin-top: 1rem;
+	}
+
+	.application-section > .notice {
+		margin-bottom: 1.25rem;
+	}
+
+	.application-form {
+		display: grid;
+		gap: 1.5rem;
+		padding: clamp(1rem, 4vw, 2rem);
+		border: 1px solid var(--color-border);
+		border-radius: 1rem;
+		background: #fff;
+		box-shadow: 0 0.5rem 1.5rem rgb(15 35 28 / 7%);
+	}
+
+	.application-form fieldset {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+		min-width: 0;
+		margin: 0;
+		padding: 1.25rem 0 0;
+		border: 0;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.application-form legend {
+		padding: 0 0.75rem 0 0;
+		color: var(--color-forest);
+		font-size: 1.2rem;
+		font-weight: 700;
+	}
+
+	.application-form p {
+		margin: 0;
+	}
+
+	.application-form__applicant p {
+		display: grid;
+		align-content: start;
+		gap: 0.4rem;
+	}
+
+	.application-form label {
+		font-weight: 600;
+	}
+
+	.application-form input:not([type='checkbox']),
+	.application-form select,
+	.application-form textarea {
+		width: 100%;
+		min-height: 2.75rem;
+		padding: 0.6rem 0.7rem;
+		border: 1px solid #aeb8b3;
+		border-radius: 0.45rem;
+		background: #fff;
+		color: var(--color-ink);
+	}
+
+	.application-form textarea {
+		min-height: 7rem;
+		resize: vertical;
+	}
+
+	.application-form__confirmations p {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: start;
+		gap: 0.65rem;
+	}
+
+	.application-form input[type='checkbox'] {
+		width: 1.15rem;
+		height: 1.15rem;
+		margin: 0.25rem 0 0;
+		accent-color: var(--color-deep-sage);
+	}
+
+	.application-form__submit button {
+		min-height: 2.9rem;
+		padding: 0.65rem 1.25rem;
+		border: 0;
+		border-radius: 0.5rem;
+		background: var(--color-forest);
+		color: var(--color-cream);
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.application-form__submit button:hover {
+		background: var(--color-deep-sage);
+	}
+
+	.privacy-section {
+		margin-top: 2.5rem;
+		padding: clamp(1.25rem, 3vw, 1.75rem);
+		border: 1px solid var(--color-border);
+		border-radius: 1rem;
+		background: #fff;
+		scroll-margin-top: 1rem;
+	}
+
+	.privacy-section h2 {
+		margin-top: 0;
+	}
+
+	@media (min-width: 48rem) {
+		.apply-summary {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.application-form__applicant {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.application-form__wide {
+			grid-column: 1 / -1;
+		}
+	}
+
+</style>

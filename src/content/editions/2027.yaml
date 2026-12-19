@@ -1,0 +1,220 @@
+translations:
+  bg:
+    edition.theme: Здраве, човечност и устойчивост през призмата на медицината при бедствия и правата на човека
+    edition.tagline: Стягайте багажа и елате в България
+    edition.subtitle: 3 града. Безброй гледни точки. Едно незабравимо преживяване!
+    edition.programDates: "TODO(confirm): публикуваните дати за 2027 г. се разминават: 1–14 септември и 31 август–13 септември."
+    edition.programDuration: 2 седмици
+    edition.city.0.name: Варна
+    edition.city.0.dates: "TODO(confirm): потвърдете датите за Варна през 2027 г.; пренесеният график посочва 31 август–3 септември."
+    edition.city.0.gallery.0.alt: Куполна църква, осветена по здрач и обградена от дървета.
+    edition.city.0.gallery.1.alt: Поглед от въздуха към крайбрежието на Варна и Черно море.
+    edition.city.0.gallery.2.alt: Каменна порта и крайбрежно укрепление до тюркоазена вода.
+    edition.city.0.gallery.3.alt: Поглед от въздуха по плажа и бреговата линия на Варна.
+    edition.city.0.gallery.4.alt: Поглед от въздуха към водни пътища и мост по здрач.
+    edition.city.0.description: Разходете се по плажовете и оживените улици на Варна, посетете Археологическия музей или разгледайте Аладжа манастир, описан в поканата като издълбан в скалата.
+    edition.city.0.highlights.0: "От реакция към превенция: намаляване на риска от бедствия в здравеопазването"
+    edition.city.0.highlights.1: Права на човека и етично вземане на решения в медицината при бедствия
+    edition.city.0.highlights.2: Психично здраве при бедствия
+    edition.city.1.name: Пловдив
+    edition.city.1.dates: "TODO(confirm): потвърдете датите за Пловдив през 2027 г.; пренесеният график посочва 4–8 септември."
+    edition.city.1.gallery.0.alt: Цветни възрожденски къщи край тясна калдъръмена улица.
+    edition.city.1.gallery.1.alt: Античен римски театър с покривите на Пловдив на заден план.
+    edition.city.1.gallery.2.alt: Панорамна гледка към Пловдив и античния театър от хълм.
+    edition.city.1.gallery.3.alt: Орнаментирана историческа къща с извит покрив и градина.
+    edition.city.1.gallery.4.alt: Каменен монумент с гледка към Пловдив и околните хълмове.
+    edition.city.1.gallery.5.alt: Градски площад с фонтан и монументални обществени сгради.
+    edition.city.1.description: Открийте цветовете и музиката на творческия квартал „Капана“, а след това се разходете по калдъръмените улици и слънчевите дворове на Стария град. В поканата е посочена и историческа обиколка на Стария град.
+    edition.city.1.highlights.0: Вода, канализация и риск от инфекции в забравени общности
+    edition.city.1.highlights.1: "Симулация за здравето на бежанците: граничната клиника"
+    edition.city.1.highlights.2: "Подготовка срещу реакция: превантивна медицина при бедствия"
+    edition.city.2.name: София
+    edition.city.2.dates: "TODO(confirm): потвърдете датите за София през 2027 г.; пренесеният график посочва 9–13 септември."
+    edition.city.2.gallery.0.alt: Градски трамвай по улица, обградена от сгради.
+    edition.city.2.gallery.1.alt: Катедралата „Св. Александър Невски“, осветена през нощта в София.
+    edition.city.2.gallery.2.alt: Голям културен комплекс с фонтан и озеленена площ.
+    edition.city.2.gallery.3.alt: Историческа църква, заобиколена от зелени дървета.
+    edition.city.2.gallery.4.alt: Класическа университетска фасада с надпис на български език.
+    edition.city.2.gallery.5.alt: Народният театър „Иван Вазов“ и фонтан на площад, обграден с дървета.
+    edition.city.2.description: Разгледайте древния археологически комплекс Сердика, отбийте се в модерно кафене или се отправете към Витоша за бягство сред природата близо до града.
+    edition.city.2.highlights.0: Спешна медицинска помощ в условия с ограничени ресурси
+    edition.city.2.highlights.1: Системи за ранно предупреждение и готовност на здравния сектор
+    edition.city.2.highlights.2: Етика при разпределяне на ресурси по време на криза
+    edition.logistics.accommodation: Настаняването е в студентски общежития към всеки университет; евентуални промени ще бъдат съобщени и ще останат в рамките на платената сума.
+    edition.logistics.accommodationDetails: "TODO(confirm): добавете имената и адресите на общежитията, подробности за настаняване и напускане и информация за удобствата за 2027 г."
+    edition.logistics.transportation: Пътуването между градовете е с автобус или влак; в градовете се използва обществен транспорт.
+    edition.logistics.transportationDetails: "TODO(confirm): добавете указания за пристигане през 2027 г., места за среща при трансфер и инструкции за местния транспорт."
+    edition.agenda: "TODO(confirm): пълната дневна програма не е преписана; избраните акценти за градовете от поканата за 2026 г. трябва да бъдат потвърдени."
+    edition.socialProgram.0: Вино и рисуване
+    edition.socialProgram.1: Историческа обиколка на Стария град в Пловдив
+    edition.socialProgram.2: Замъкът „Равадиново“
+    edition.socialProgram.3: Рилски манастир
+    edition.socialProgram.4: Традиционна българска кухня
+    edition.socialProgram.5: Посещение на парка за танцуващи мечки
+    edition.socialProgram.6: Галерии и музеи
+    edition.socialProgram.7: Приветствени вечери
+    edition.socialProgram.8: Опера под звездите
+    edition.socialProgram.9: Нощен живот в града
+    edition.fee.includes.0: Настаняване
+    edition.fee.includes.1: Транспорт
+    edition.fee.includes.2: Пакет за добре дошли
+    edition.fee.includes.3: Материали за работилници и сесии
+    edition.fee.includes.4: "TODO(confirm): уточнете пренесения от източника ред „Boarding (pocket money)“."
+    edition.fee.includes.5: Социална програма (частично)
+    edition.livingCosts.0.item: Бутилка вода (1,5 л)
+    edition.livingCosts.1.item: Хляб
+    edition.livingCosts.2.item: Паста
+    edition.livingCosts.3.item: Пилешко филе (1 кг)
+    edition.livingCosts.4.item: Хранене в евтин ресторант
+    edition.cancellation.status: "TODO(confirm): потвърдете пренесените крайни срокове и условия за издание 2027 г."
+    edition.cancellation.windows.0.cutoff: 14 юли 2027 г.
+    edition.cancellation.windows.1.cutoff: 31 юли 2027 г.
+    edition.cancellation.windows.2.cutoff: 15 август 2027 г.
+    edition.cancellation.windows.3.cutoff: След 15 август 2027 г.
+    edition.cancellation.windows.4.cutoff: Анулиране от организационния комитет преди началото на програмата
+    edition.cancellation.windows.5.cutoff: Анулиране от организационния комитет поради непреодолима сила
+    edition.applicationData.dataRetentionNote: "TODO(confirm): организационният комитет трябва да предостави бележка за съхранението на данните за 2027 г."
+year: 2027
+title: GoSCORP Bulgaria 2027
+theme: Health, Humanity, and Resilience through the Lenses of Disaster Medicine
+  and Human Rights
+editionNumber: 3
+tagline: Pack Your Bags and come to Bulgaria
+subtitle: 3 Cities. Endless Perspectives. One Unforgettable Experience!
+programDates: "TODO(confirm): the published 2027 date ranges conflict: 01-14
+  September and 31 August-13 September."
+programDuration: "2 weeks"
+# City activities are transcribed from the 2026 invitation package and carried forward at the project owner's request.
+cities:
+  - name: Varna
+    dates: "TODO(confirm): verify 2027 Varna dates; the carried-over schedule lists 31 August-3 September."
+    gallery:
+      - file: varna/varna-01.jpg
+        alt: "A domed church illuminated at dusk and framed by trees."
+      - file: varna/varna-02.jpg
+        alt: "Aerial view of Varna's coastline and the Black Sea."
+      - file: varna/varna-03.jpg
+        alt: "Stone gateway and coastal fortification beside turquoise water."
+      - file: varna/varna-04.jpg
+        alt: "Aerial view along Varna's beach and shoreline."
+      - file: varna/varna-05.jpg
+        alt: "Aerial view of waterways and a bridge at twilight."
+    description: >-
+      Enjoy Varna's beaches and lively streets, visit the Varna Archaeological
+      Museum, or explore Aladzha Monastery, described in the invitation as
+      carved into stone.
+    highlights:
+      - "From Response to Prevention: Disaster Risk Reduction in Health"
+      - Human Rights and Ethical Decision-Making in Disaster Medicine
+      - Mental Health in Disasters
+  - name: Plovdiv
+    dates: "TODO(confirm): verify 2027 Plovdiv dates; the carried-over schedule lists 4-8 September."
+    gallery:
+      - file: plovdiv/plovdiv-01.jpg
+        alt: "Colorful traditional houses along a narrow cobbled street."
+      - file: plovdiv/plovdiv-02.jpg
+        alt: "Ancient Roman theatre with Plovdiv's rooftops in the background."
+      - file: plovdiv/plovdiv-03.jpg
+        alt: "Panoramic view of Plovdiv and its ancient theatre from a hillside."
+      - file: plovdiv/plovdiv-04.jpg
+        alt: "Ornate historic house with a curved roofline and garden."
+      - file: plovdiv/plovdiv-05.jpg
+        alt: "Stone monument overlooking Plovdiv and the surrounding hills."
+      - file: plovdiv/plovdiv-06.jpg
+        alt: "City square with a fountain and monumental civic buildings."
+    description: >-
+      Discover the color and music of the Kapana Creative District, then wander
+      the Old Town's cobbled streets and sunlit courtyards. The invitation also
+      lists a historical tour of the Old Town.
+    highlights:
+      - "Water, Sanitation, and Infectious Risk in Forgotten Settlements"
+      - "Refugee Health Simulation: The Border Clinic"
+      - "Preparedness vs Reaction: Preventive disaster medicine"
+  - name: Sofia
+    dates: "TODO(confirm): verify 2027 Sofia dates; the carried-over schedule lists 9-13 September."
+    gallery:
+      - file: sofia/sofia-01.jpg
+        alt: "City tram traveling along a street lined with buildings."
+      - file: sofia/sofia-02.jpg
+        alt: "Alexander Nevsky Cathedral illuminated at night in Sofia."
+      - file: sofia/sofia-03.jpg
+        alt: "Large cultural complex, fountain, and landscaped grounds."
+      - file: sofia/sofia-04.jpg
+        alt: "Historic church surrounded by leafy trees."
+      - file: sofia/sofia-05.jpg
+        alt: "Classical university facade with an inscription in Bulgarian."
+      - file: sofia/sofia-06.jpg
+        alt: "Ivan Vazov National Theatre and fountain in a tree-lined square."
+    description: >-
+      Explore the ancient Serdica archaeological complex, stop at a modern cafe,
+      or head to Vitosha Mountain for a nature escape from the city.
+    highlights:
+      - Emergency Care in Resource-Limited Settings
+      - Early Warning Systems and Health Sector Preparedness
+      - Ethics of Resource Allocation in Crisis
+logistics:
+  accommodation: Accommodation is in student dormitories at each university; any
+    changes are communicated and remain within the amount paid.
+  accommodationDetails: "TODO(confirm): add residence names, addresses, check-in/check-out details, and facilities for 2027."
+  transportation: Travel between cities is by bus or train; public transport is
+    used within cities.
+  transportationDetails: "TODO(confirm): add 2027 arrival guidance, transfer meeting points, and local transport instructions."
+agenda: "TODO(confirm): full daily agenda is not transcribed; selected city
+  highlights carried forward from the 2026 invitation need confirmation."
+socialProgram:
+  - Wine & Paint
+  - Historical tour of Plovdiv's Old Town
+  - Ravadinovo Castle
+  - Rila Monastery
+  - Traditional Bulgarian cuisine
+  - Bear Sanctuary visit
+  - Galleries and museums
+  - Welcome dinners
+  - Opera under the stars
+  - City nightlife
+fee:
+  amount: 400
+  currency: EUR
+  includes:
+    - Accommodation
+    - Transportation
+    - Welcome package
+    - Workshop and session materials
+    - "TODO(confirm): clarify the carried-over source line item 'Boarding (pocket money)'."
+    - Social program (partially)
+livingCosts:
+  - item: Bottle of water (1.5 L)
+    amount: 0.75
+    currency: EUR
+  - item: Bread
+    amount: 0.8
+    currency: EUR
+  - item: Pasta
+    amount: 1.3
+    currency: EUR
+  - item: Chicken fillet (1 kg)
+    amount: 5
+    currency: EUR
+  - item: Meal at an inexpensive restaurant
+    amount: 7.7
+    currency: EUR
+cancellationSchedule:
+  status: "TODO(confirm): confirm these carried-over cutoff dates and terms for the 2027 edition."
+  windows:
+    - cutoff: 14 July 2027
+      refundPercentage: 100
+    - cutoff: 31 July 2027
+      refundPercentage: 50
+    - cutoff: 15 August 2027
+      refundPercentage: 20
+    - cutoff: After 15 August 2027
+      refundPercentage: 0
+    - cutoff: Organizing committee cancellation before the program starts
+      refundPercentage: 100
+    - cutoff: Organizing committee cancellation due to force majeure
+      refundPercentage: 50
+applicationData:
+  sheetId: ""
+  relayEndpoint: ""
+  accessList: []
+  dataRetentionNote: "TODO(confirm): organizing committee to provide the 2027 data-retention note."

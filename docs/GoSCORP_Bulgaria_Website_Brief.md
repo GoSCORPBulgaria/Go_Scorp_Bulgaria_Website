@@ -38,7 +38,7 @@ Because this is the org's first website and needs to serve every future edition,
 
 ## 4. Known Gaps / Confirm Before Building
 
-1. **Date inconsistency (📅 2026):** the invitation package cover states 01–14 September 2026, but the detailed agenda gives 31 August–13 September 2026 (Varna 31.08–03.09, Plovdiv 04.09–08.09, Sofia 09.09–13.09). Confirm the correct dates.
+1. **Date inconsistency (📅 2026):** the invitation package contains conflicting ranges: 01–14 September 2026 on the cover and 31 August–13 September 2026 in the detailed agenda (Varna 31.08–03.09, Plovdiv 04.09–08.09, Sofia 09.09–13.09). Confirm the correct dates.
 2. **Day-by-day agenda content (📅 2026):** the "Agenda" pages in the invitation package are image-only — no extractable schedule text. Get this from the OC directly, or transcribe it from the design file.
 3. **Co-Head name discrepancy (📅 2026):** listed as "Edzhe Ahmed" on the team page and "Edzhe Berkant" on the contact page — likely the same person, confirm correct name.
 4. **Ambiguous name/role pairings (📅 2026):** a few team-page name/role pairs weren't reliably matchable from the source layout — see Section 6.5, flagged inline.
@@ -81,7 +81,7 @@ Recommended data model — this is the backbone that makes the site reusable:
 3. **This Year's Program** *(current edition)* — theme, cities, dates, agenda, social program
 4. **Meet the Team** *(current edition)* — this year's OC, by role/city
 5. **Eligibility & Fees** — evergreen eligibility framework + current edition's fee/cost breakdown
-6. **Practical Info** — evergreen visa/logistics guidance + current edition's accommodation/transport specifics
+6. **Practical Guide** — evergreen visa/logistics guidance + current edition's accommodation/transport specifics
 7. **Apply** *(current edition)* — link/embed to this year's application intake
 8. **Past Editions** *(archive, empty at launch but structurally ready)* — recap of previous years once they exist
 9. **Contact** — evergreen contact structure + current edition's named contacts; Instagram link
@@ -172,7 +172,7 @@ All names below are this year's roster — confirm ambiguous pairings before pub
 
 **Mascot (likely evergreen):** "Lionardo Di Scorpio" — a plush lion-with-a-horn mascot for "the green team." Worth keeping as a recurring brand element across years even as the human team changes.
 
-## 6.6 Practical Info
+## 6.6 Practical Guide
 
 **Logistics 📅:** accommodation in student dormitories at each university (changes communicated but stay within amount paid); transportation between cities by bus/train, public transport within cities.
 

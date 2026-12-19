@@ -1,84 +1,402 @@
 ---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/montserrat/wght.css';
+import '@fontsource/marck-script/index.css';
+import { getCurrentEdition } from '../lib/current-edition';
 import { getEvergreenContent } from '../lib/site-content';
+import goscorpLogo from '../assets/brand/goscorp-bulgaria-logo.png';
+import lionardoMascot from '../assets/brand/mascot-lionardo.png';
 
 interface Props {
 	title: string;
 	description: string;
 	ogImage?: string;
+	titleKey?: string;
+	descriptionKey?: string;
+	pageTranslations?: Record<string, string>;
+	translationParams?: Record<string, string>;
 }
 
-const { title, description, ogImage = '' } = Astro.props;
-const { organization } = await getEvergreenContent();
+const {
+	title,
+	description,
+	ogImage = '',
+	titleKey = `meta.title.${title}`,
+	descriptionKey = `meta.description.${title}`,
+	pageTranslations = {},
+	translationParams = {},
+} = Astro.props;
+const [evergreen, { edition, team }, locale] = await Promise.all([
+	getEvergreenContent(),
+	getCurrentEdition(),
+	getEntry('locales', 'bg'),
+]);
+if (!locale) throw new Error('Missing Bulgarian locale messages.');
+const { organization } = evergreen;
+const bgMessages = {
+	...locale.data.messages,
+	...evergreen.translations?.bg,
+	...edition.data.translations?.bg,
+	...team.data.translations?.bg,
+	...pageTranslations,
+};
 
 const navLinks = [
-	{ label: 'Home', href: '/' },
-	{ label: 'About', href: '/about/' },
-	{ label: 'Program', href: '/program/' },
-	{ label: 'Team', href: '/team/' },
-	{ label: 'Eligibility & Fees', href: '/eligibility-fees/' },
-	{ label: 'Practical Info', href: '/practical-info/' },
-	{ label: 'Apply', href: '/apply/' },
-	{ label: 'Past Editions', href: '/past-editions/' },
-	{ label: 'Contact', href: '/contact/' },
+	{ label: 'Home', key: 'nav.home', href: '/', variant: 'home' },
+	{ label: 'Program', key: 'nav.program', href: '/program/', variant: 'program' },
+	{
+		label: 'Practical Guide',
+		key: 'nav.guide',
+		href: '/practical-info/',
+		variant: 'practical-info',
+	},
+	{ label: 'Apply', key: 'nav.apply', href: '/apply/', variant: 'apply' },
+	{ label: 'Team', key: 'nav.team', href: '/team/', variant: 'team' },
+	{ label: 'Contact', key: 'nav.contact', href: '/contact/', variant: 'contact' },
 ];
 
 const pageTitle = title === organization.name ? title : `${title} | ${organization.name}`;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-language="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
-		<meta name="description" content={description} />
+		<meta
+			name="description"
+			content={description}
+			data-i18n-key={descriptionKey}
+			data-i18n-en={description}
+			data-year={translationParams.year}
+		/>
 		<meta property="og:type" content="website" />
-		<meta property="og:title" content={pageTitle} />
-		<meta property="og:description" content={description} />
+		<meta
+			property="og:title"
+			content={pageTitle}
+			data-i18n-key={titleKey}
+			data-i18n-en={pageTitle}
+			data-year={translationParams.year}
+		/>
+		<meta
+			property="og:description"
+			content={description}
+			data-i18n-key={descriptionKey}
+			data-i18n-en={description}
+			data-year={translationParams.year}
+		/>
 		<meta property="og:image" content={ogImage} />
-		<title>{pageTitle}</title>
+		<title
+			data-i18n-key={titleKey}
+			data-i18n-en={pageTitle}
+			data-year={translationParams.year}
+		>{pageTitle}</title>
+		<ClientRouter fallback="animate" />
 	</head>
 	<body>
-		<a class="skip-link" href="#main-content">Skip to content</a>
-		<header class="site-header">
+		<a
+			class="skip-link"
+			href="#main-content"
+			data-i18n="site.skip"
+			data-i18n-en="Skip to content"
+		>Skip to content</a>
+		<header id="page-top" class="site-header">
 			<div class="site-shell">
-				<a class="site-name" href="/">{organization.name}</a>
-				<nav aria-label="Main navigation">
-					<ul>
+				<a class="site-name" href="/">
+					<Image src={goscorpLogo} alt={organization.name} width={256} format="webp" />
+				</a>
+				<nav
+					aria-label="Site navigation and social links"
+					data-i18n-aria-label="site.navigation"
+					data-i18n-aria-label-en="Site navigation and social links"
+				>
+					<ul class="site-nav__links">
 						{navLinks.map((link) => (
 							<li>
 								<a
+									class:list={['site-nav__link', `site-nav__link--${link.variant}`]}
 									href={link.href}
 									aria-current={Astro.url.pathname === link.href ? 'page' : undefined}
 								>
-									{link.label}
+									<span
+										class="site-nav__label"
+										data-i18n={link.key}
+										data-i18n-en={link.label}
+									>{link.label}</span>
+									<Image
+										class="site-nav__mascot"
+										src={lionardoMascot}
+										alt=""
+										width={24}
+										format="webp"
+										quality={70}
+									/>
 								</a>
 							</li>
 						))}
 					</ul>
+					<ul
+						class="site-nav__social"
+						aria-label="Social media"
+						data-i18n-aria-label="site.social"
+						data-i18n-aria-label-en="Social media"
+					>
+						<li>
+							<a
+								class="site-nav__social-link"
+								href={organization.instagramUrl}
+								target="_blank"
+								rel="noreferrer"
+								aria-label="Instagram @goscorp_bulgaria"
+							>
+								<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+									<rect x="3" y="3" width="18" height="18" rx="5" />
+									<circle cx="12" cy="12" r="4" />
+									<circle class="site-nav__social-icon-dot" cx="17.5" cy="6.5" r="1" />
+								</svg>
+							</a>
+						</li>
+						<li>
+							<a
+								class="site-nav__social-link"
+								href={organization.linktreeUrl}
+								target="_blank"
+								rel="noreferrer"
+								aria-label="Linktree"
+							>
+								<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+									<path d="M12 20V12M12 12 6 6m6 6 6-6M6 6V3m0 3H3m3 0h3m9 0V3m0 3h-3m3 0h3M12 12l-6 6m6-6 6 6" />
+								</svg>
+							</a>
+						</li>
+					</ul>
+					<div
+						class="language-toggle"
+						role="group"
+						aria-label="Choose language"
+						data-i18n-aria-label="site.language"
+						data-i18n-aria-label-en="Choose language"
+						data-language-toggle
+					>
+						<span class="language-toggle__indicator" aria-hidden="true"></span>
+						<button
+							class="language-toggle__option"
+							type="button"
+							data-language-choice="en"
+							aria-label="Switch to English"
+							data-i18n-aria-label="site.switchEnglish"
+							data-i18n-aria-label-en="Switch to English"
+							aria-pressed="true"
+						>ENG</button>
+						<button
+							class="language-toggle__option"
+							type="button"
+							data-language-choice="bg"
+							aria-label="Switch to Bulgarian"
+							data-i18n-aria-label="site.switchBulgarian"
+							data-i18n-aria-label-en="Switch to Bulgarian"
+							aria-pressed="false"
+						>BG</button>
+					</div>
 				</nav>
 			</div>
 		</header>
-		<main id="main-content" class="site-shell">
+		<main id="main-content" class="site-shell" transition:animate="fade">
 			<slot />
 		</main>
-		<footer class="site-footer">
-			<div class="site-shell footer-links">
-				<a href={organization.instagramUrl} target="_blank" rel="noreferrer">
-					Instagram @goscorp_bulgaria
-				</a>
-				<a href={organization.linktreeUrl} target="_blank" rel="noreferrer">Linktree</a>
-			</div>
-		</footer>
+		<a
+			class="back-to-top"
+			href="#page-top"
+			aria-label="Back to top"
+			data-i18n-aria-label="site.backToTop"
+			data-i18n-aria-label-en="Back to top"
+		>
+			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+				<path d="M12 19V5m-7 7 7-7 7 7" />
+			</svg>
+		</a>
 	</body>
 </html>
 
+<script define:vars={{ bgMessages }}>
+	const languageStorageKey = 'goscorp-language';
+	const languageTransitionDuration = 140;
+	let activeLanguage = document.documentElement.dataset.language ?? 'en';
+	let languageSwitchTimer;
+
+	function formatTranslation(template, element, language) {
+		const suffix = language === 'bg' ? 'Bg' : 'En';
+		return template.replace(
+			/\{([a-zA-Z]+)\}/g,
+			(_, name) => element.dataset[`${name}${suffix}`] ?? element.dataset[name] ?? '',
+		);
+	}
+
+	function applyLanguage(language) {
+		const selectedLanguage = language === 'bg' ? 'bg' : 'en';
+		activeLanguage = selectedLanguage;
+		document.documentElement.lang = selectedLanguage;
+		document.documentElement.dataset.language = selectedLanguage;
+
+		document.querySelectorAll('[data-i18n]').forEach((element) => {
+			const key = element.dataset.i18n;
+			const english = element.dataset.i18nEn ?? element.textContent ?? '';
+			const translated = element.dataset.i18nBg ?? bgMessages[key];
+			const template = selectedLanguage === 'bg' ? translated ?? english : english;
+			element.textContent = formatTranslation(template, element, selectedLanguage);
+		});
+
+		document.querySelectorAll('[data-i18n-key]').forEach((element) => {
+			const key = element.dataset.i18nKey;
+			const english = element.dataset.i18nEn ?? '';
+			const translated = bgMessages[key];
+			const value = formatTranslation(
+				selectedLanguage === 'bg' ? translated ?? english : english,
+				element,
+				selectedLanguage,
+			);
+			if (element instanceof HTMLMetaElement) element.content = value;
+			else if (element instanceof HTMLTitleElement) element.textContent = value;
+		});
+
+		for (const attribute of ['aria-label', 'aria-roledescription', 'alt', 'title', 'placeholder']) {
+			const suffix = attribute
+				.split('-')
+				.map((part, index) => (index === 0 ? part : part[0].toUpperCase() + part.slice(1)))
+				.join('');
+			document.querySelectorAll(`[data-i18n-${attribute}]`).forEach((element) => {
+				const key = element.dataset[`i18n${suffix[0].toUpperCase()}${suffix.slice(1)}`];
+				const english =
+					element.dataset[`i18n${suffix[0].toUpperCase()}${suffix.slice(1)}En`] ??
+					element.getAttribute(attribute) ??
+					'';
+				const translated = element.dataset[`i18n${suffix[0].toUpperCase()}${suffix.slice(1)}Bg`] ??
+					bgMessages[key];
+				const value =
+					selectedLanguage === 'bg' ? translated ?? english : english;
+				element.setAttribute(
+					attribute,
+					formatTranslation(value, element, selectedLanguage),
+				);
+			});
+		}
+
+		document.querySelectorAll('[data-language-choice]').forEach((button) => {
+			button.setAttribute(
+				'aria-pressed',
+				String(button.dataset.languageChoice === selectedLanguage),
+			);
+		});
+	}
+
+	function initializeLanguage() {
+		window.clearTimeout(languageSwitchTimer);
+		document.querySelectorAll('.is-language-changing').forEach((element) => {
+			element.classList.remove('is-language-changing');
+		});
+		applyLanguage(localStorage.getItem(languageStorageKey) ?? 'en');
+	}
+
+	function setLanguage(language) {
+		const selectedLanguage = language === 'bg' ? 'bg' : 'en';
+		if (selectedLanguage === activeLanguage) return;
+
+		activeLanguage = selectedLanguage;
+		localStorage.setItem(languageStorageKey, selectedLanguage);
+		window.clearTimeout(languageSwitchTimer);
+		const transitionElements = [
+			...document.querySelectorAll('#main-content, .site-nav__links'),
+		];
+		if (
+			transitionElements.length === 0 ||
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		) {
+			applyLanguage(selectedLanguage);
+			return;
+		}
+
+		transitionElements.forEach((element) => {
+			element.classList.add('is-language-changing');
+		});
+		languageSwitchTimer = window.setTimeout(() => {
+			applyLanguage(selectedLanguage);
+			requestAnimationFrame(() => {
+				transitionElements.forEach((element) => {
+					element.classList.remove('is-language-changing');
+				});
+			});
+		}, languageTransitionDuration);
+	}
+
+	document.addEventListener('click', (event) => {
+		if (!(event.target instanceof Element)) return;
+		const toggle = event.target.closest('[data-language-toggle]');
+		if (!toggle) return;
+
+		const option = event.target.closest('[data-language-choice]');
+		const optionLanguage = option?.dataset.languageChoice;
+		const language =
+			optionLanguage === 'bg' || optionLanguage === 'en'
+				? optionLanguage
+				: activeLanguage === 'bg'
+					? 'en'
+					: 'bg';
+		setLanguage(language);
+	});
+
+	document.addEventListener('astro:page-load', initializeLanguage);
+	initializeLanguage();
+</script>
+
+<script>
+	let backToTopObserver: IntersectionObserver | undefined;
+
+	function updateBackToTopVisibility() {
+		backToTopObserver?.disconnect();
+		const button = document.querySelector<HTMLElement>('.back-to-top');
+		const mainContent = document.querySelector<HTMLElement>('#main-content');
+		const topArea = mainContent?.firstElementChild ?? document.querySelector('.site-header');
+		if (!button || !topArea) return;
+
+		button.classList.remove('is-visible');
+		backToTopObserver = new IntersectionObserver(([entry]) => {
+			button.classList.toggle('is-visible', !entry.isIntersecting);
+		});
+		backToTopObserver.observe(topArea);
+	}
+
+	updateBackToTopVisibility();
+	document.addEventListener('astro:page-load', updateBackToTopVisibility);
+</script>
+
 <style is:global>
 	:root {
-		font-family: system-ui, sans-serif;
-		color: #202124;
-		background: #fff;
+		--color-ink: #26352e;
+		--color-forest: #244238;
+		--color-deep-sage: #4d6b61;
+		--color-sage: #688077;
+		--color-sage-wash: #e9eee7;
+		--color-olive: #91955a;
+		--color-sky-mist: #d2ecf9;
+		--color-cream: #f7f5eb;
+		--color-gold: #c69b42;
+		--color-border: #d6d9dc;
+		--color-focus: #8c661a;
+		--font-body: 'Montserrat Variable', sans-serif;
+		--font-heading: var(--font-body);
+		--font-accent: 'Marck Script', cursive;
+		font-family: var(--font-body);
+		color: var(--color-ink);
+		background: var(--color-cream);
 		font-synthesis: none;
 		text-rendering: optimizeLegibility;
+	}
+
+	html {
+		scroll-behavior: smooth;
+		scroll-padding-top: 1rem;
 	}
 
 	* {
@@ -91,7 +409,7 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 	}
 
 	a {
-		color: #155e75;
+		color: var(--color-deep-sage);
 		text-underline-offset: 0.18em;
 	}
 
@@ -100,7 +418,7 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 	}
 
 	a:focus-visible {
-		outline: 3px solid #a16207;
+		outline: 3px solid var(--color-focus);
 		outline-offset: 3px;
 	}
 
@@ -108,7 +426,7 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 	input:focus-visible,
 	select:focus-visible,
 	textarea:focus-visible {
-		outline: 3px solid #a16207;
+		outline: 3px solid var(--color-focus);
 		outline-offset: 2px;
 	}
 
@@ -133,37 +451,280 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 		margin-inline: auto;
 	}
 
-	.site-header,
-	.site-footer {
-		border-block: 1px solid #d6d9dc;
+	.site-header {
+		border-block: 1px solid var(--color-border);
+		background: var(--color-cream);
 	}
 
 	.site-header .site-shell {
 		display: grid;
+		width: min(100% - 2rem, 90rem);
 		gap: 0.5rem;
-		padding-block: 1rem;
+		padding-block: 0.5rem;
 	}
 
 	.site-name {
-		width: fit-content;
-		font-size: 1.2rem;
-		font-weight: 700;
+		display: block;
+		width: min(100%, 16rem);
 		text-decoration: none;
-		color: inherit;
+	}
+
+	.site-name img {
+		display: block;
+		width: 100%;
+		height: auto;
+		transition: transform 200ms ease, filter 200ms ease;
+	}
+
+	.site-name:hover img,
+	.site-name:focus-visible img {
+		transform: translateY(-2px) scale(1.02);
+		filter: drop-shadow(0 0.3rem 0.45rem rgb(15 35 28 / 22%));
 	}
 
 	nav ul {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem 1rem;
+		gap: 0.25rem 0.75rem;
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
 
+	nav a {
+		font-size: 1.05rem;
+	}
+
 	nav a[aria-current='page'] {
 		font-weight: 700;
-		text-decoration-thickness: 0.14em;
+	}
+
+	.site-header nav ul {
+		gap: 0.4rem;
+	}
+
+	.site-header nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 0.5rem;
+	}
+
+	.site-header nav a {
+		position: relative;
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		padding: 0.45rem 0.85rem;
+		border: 1px solid transparent;
+		border-radius: 999px;
+		background: transparent;
+		color: var(--color-ink);
+		font-size: 0.95rem;
+		font-weight: 650;
+		line-height: 1.2;
+		text-decoration: none;
+		transition:
+			padding 220ms ease,
+			background-color 220ms ease,
+			border-color 220ms ease,
+			color 220ms ease,
+			transform 220ms ease,
+			box-shadow 220ms ease;
+	}
+
+	.site-header nav a:hover,
+	.site-header nav a:focus-visible {
+		padding-right: 2.65rem;
+		transform: translateY(-1px);
+		border-color: var(--nav-accent);
+		background: var(--nav-tint);
+		box-shadow: 0 0.25rem 0.7rem rgb(15 35 28 / 12%);
+		color: var(--nav-text);
+	}
+
+	.site-header nav a[aria-current='page'] {
+		border-color: var(--nav-accent);
+		background: var(--nav-tint);
+		color: var(--nav-text);
+		font-weight: 700;
+	}
+
+	.site-header nav a[aria-current='page']:hover,
+	.site-header nav a[aria-current='page']:focus-visible {
+		background: var(--nav-tint);
+	}
+
+	.site-nav__label {
+		font-size: 1em;
+		transition: font-size 220ms ease, letter-spacing 220ms ease;
+	}
+
+	.site-header nav a:hover .site-nav__label,
+	.site-header nav a:focus-visible .site-nav__label {
+		font-size: 1.05em;
+		letter-spacing: 0.01em;
+	}
+
+	.site-nav__mascot {
+		position: absolute;
+		right: 0.65rem;
+		width: 1.4rem;
+		height: auto;
+		opacity: 0;
+		pointer-events: none;
+		transform: translateX(-0.3rem) rotate(-8deg) scale(0.75);
+		transition: opacity 180ms ease, transform 220ms ease;
+	}
+
+	.site-header nav a:hover .site-nav__mascot,
+	.site-header nav a:focus-visible .site-nav__mascot {
+		opacity: 1;
+		transform: translateX(0) rotate(0) scale(1);
+	}
+
+	.site-nav__link--home {
+		--nav-accent: #244238;
+		--nav-tint: #e7efeb;
+		--nav-text: #244238;
+	}
+
+	.site-nav__link--program {
+		--nav-accent: #4d6b61;
+		--nav-tint: #e7efeb;
+		--nav-text: #385348;
+	}
+
+	.site-nav__link--practical-info {
+		--nav-accent: #6b703c;
+		--nav-tint: #f0f1df;
+		--nav-text: #53572c;
+	}
+
+	.site-header nav .site-nav__link--apply {
+		--nav-accent: #96701f;
+		--nav-tint: #fbf0d7;
+		--nav-text: #6d4e12;
+		border-color: #c69b42;
+		background: #fbf0d7;
+		color: #6d4e12;
+		font-weight: 700;
+	}
+
+	.site-header nav a.site-nav__social-link {
+		--nav-accent: var(--color-deep-sage);
+		--nav-tint: var(--color-forest);
+		--nav-text: var(--color-cream);
+		width: 2.75rem;
+		height: 2.75rem;
+		min-height: 2.75rem;
+		justify-content: center;
+		padding: 0;
+		border-color: var(--color-deep-sage);
+		border-radius: 50%;
+		color: var(--color-forest);
+	}
+
+	.site-header nav a.site-nav__social-link:hover,
+	.site-header nav a.site-nav__social-link:focus-visible {
+		width: 2.75rem;
+		padding: 0;
+		border-color: var(--color-forest);
+		background: var(--color-forest);
+		color: var(--color-cream);
+	}
+
+	.site-nav__social {
+		padding-left: 0.65rem;
+		border-left: 1px solid var(--color-border);
+	}
+
+	.language-toggle {
+		--language-option-width: 3.2rem;
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(2, var(--language-option-width));
+		padding: 0.2rem;
+		border: 1px solid var(--color-gold);
+		border-radius: 999px;
+		background: var(--color-cream);
+		cursor: pointer;
+	}
+
+	.language-toggle__indicator {
+		position: absolute;
+		z-index: 0;
+		inset: 0.2rem auto 0.2rem 0.2rem;
+		width: var(--language-option-width);
+		border-radius: 999px;
+		background: var(--color-forest);
+		pointer-events: none;
+		transition: transform 240ms ease;
+	}
+
+	html[data-language='bg'] .language-toggle__indicator {
+		transform: translateX(var(--language-option-width));
+	}
+
+	.site-header nav .language-toggle__option {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		width: var(--language-option-width);
+		min-height: 2rem;
+		place-items: center;
+		padding: 0.35rem 0.65rem;
+		border: 0;
+		border-radius: 999px;
+		background: transparent;
+		color: var(--color-forest);
+		font-size: 0.75rem;
+		font-weight: 750;
+		cursor: pointer;
+		transition: color 140ms ease 100ms;
+	}
+
+	.site-header nav .language-toggle__option[aria-pressed='true'] {
+		color: var(--color-cream);
+	}
+
+	#main-content,
+	.site-nav__links {
+		transition: opacity 140ms ease;
+	}
+
+	#main-content.is-language-changing,
+	.site-nav__links.is-language-changing {
+		opacity: 0.2;
+	}
+
+	.site-nav__social-link svg {
+		display: block;
+		width: 1.3rem;
+		height: 1.3rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.8;
+	}
+
+	.site-nav__social-icon-dot {
+		fill: currentColor;
+		stroke: none;
+	}
+
+	.site-nav__link--team {
+		--nav-accent: #4d6b61;
+		--nav-tint: #e4ede8;
+		--nav-text: #385348;
+	}
+
+	.site-nav__link--contact {
+		--nav-accent: #3b6878;
+		--nav-tint: #e3f0f5;
+		--nav-text: #31576a;
 	}
 
 	main {
@@ -174,6 +735,7 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 	h1,
 	h2,
 	h3 {
+		font-family: var(--font-heading);
 		line-height: 1.2;
 		text-wrap: balance;
 	}
@@ -201,28 +763,18 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 
 	.card,
 	.notice {
-		border: 1px solid #d6d9dc;
+		border: 1px solid var(--color-border);
 		border-radius: 0.35rem;
 		padding: 1rem;
 	}
 
 	.notice {
-		background: #f7f7f7;
+		background: var(--color-sky-mist);
 	}
 
 	.card h2,
 	.card h3 {
 		margin-top: 0;
-	}
-
-	.site-footer {
-		padding-block: 1.25rem;
-	}
-
-	.footer-links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem 1.5rem;
 	}
 
 	.skip-link {
@@ -231,12 +783,84 @@ const pageTitle = title === organization.name ? title : `${title} | ${organizati
 		left: 0.5rem;
 		z-index: 1;
 		padding: 0.5rem 0.75rem;
-		background: #fff;
+		background: var(--color-cream);
 		transform: translateY(-150%);
 	}
 
 	.skip-link:focus {
 		transform: translateY(0);
+	}
+
+	.back-to-top {
+		position: fixed;
+		z-index: 10;
+		right: 1rem;
+		bottom: 1rem;
+		display: grid;
+		width: 3rem;
+		height: 3rem;
+		place-items: center;
+		border: 1px solid var(--color-cream);
+		border-radius: 50%;
+		background: var(--color-forest);
+		box-shadow: 0 0.25rem 0.75rem rgb(15 35 28 / 25%);
+		color: var(--color-cream);
+		opacity: 0;
+		transform: translateY(0.5rem);
+		transition: opacity 200ms ease, transform 200ms ease, visibility 200ms;
+		visibility: hidden;
+	}
+
+	.back-to-top.is-visible {
+		opacity: 1;
+		transform: translateY(0);
+		visibility: visible;
+	}
+
+	.back-to-top:hover {
+		background: var(--color-cream);
+		color: var(--color-forest);
+	}
+
+	.back-to-top svg {
+		width: 1.4rem;
+		height: 1.4rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+
+		.site-header nav a,
+		.site-nav__label,
+		.site-nav__mascot,
+		.site-name img,
+		.language-toggle__indicator,
+		.site-header nav .language-toggle__option,
+		#main-content,
+		.site-nav__links {
+			transition: none;
+		}
+
+		.site-header nav a:hover,
+		.site-header nav a:focus-visible {
+			transform: none;
+		}
+
+		.site-name:hover img,
+		.site-name:focus-visible img {
+			transform: none;
+		}
+
+		.back-to-top {
+			transition: none;
+		}
 	}
 
 	@media (min-width: 48rem) {

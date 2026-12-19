@@ -5,6 +5,9 @@ import { z } from 'astro/zod';
 const evergreen = defineCollection({
 	loader: glob({ base: './src/content/evergreen', pattern: '**/*.yaml' }),
 	schema: z.object({
+		translations: z
+			.object({ bg: z.record(z.string(), z.string()) })
+			.optional(),
 		organization: z.object({
 			name: z.string().min(1),
 			description: z.string().min(1),
@@ -40,28 +43,44 @@ const evergreen = defineCollection({
 const editions = defineCollection({
 	loader: glob({ base: './src/content/editions', pattern: '**/*.yaml' }),
 	schema: z.object({
+		translations: z
+			.object({ bg: z.record(z.string(), z.string()) })
+			.optional(),
 		year: z.number().int(),
 		title: z.string().min(1),
-		editionNumber: z.number().int().positive(),
+		editionNumber: z.number().int().positive().optional(),
 		theme: z.string().min(1),
+		tagline: z.string().min(1).optional(),
+		subtitle: z.string().min(1).optional(),
 		programDates: z.string().min(1),
+		programDuration: z.string().min(1),
 		cities: z
 			.array(
 				z.object({
 					name: z.string().min(1),
 					dates: z.string().min(1),
+					gallery: z
+						.array(
+							z.object({
+								file: z.string().min(1),
+								alt: z.string().min(1),
+							}),
+						),
+					description: z.string().min(1),
+					highlights: z.array(z.string().min(1)),
 				}),
-			)
-			.min(1),
+			),
 		logistics: z.object({
 			accommodation: z.string().min(1),
+			accommodationDetails: z.string().min(1),
 			transportation: z.string().min(1),
+			transportationDetails: z.string().min(1),
 		}),
 		agenda: z.string().min(1),
 		socialProgram: z.array(z.string().min(1)),
 		fee: z.object({
-			amount: z.number().positive(),
-			currency: z.string().length(3),
+			amount: z.number().positive().optional(),
+			currency: z.string().length(3).optional(),
 			includes: z.array(z.string().min(1)).min(1),
 		}),
 		livingCosts: z.array(
@@ -98,6 +117,9 @@ const editions = defineCollection({
 const team = defineCollection({
 	loader: glob({ base: './src/content/team', pattern: '**/*.yaml' }),
 	schema: z.object({
+		translations: z
+			.object({ bg: z.record(z.string(), z.string()) })
+			.optional(),
 		year: z.number().int(),
 		members: z
 			.array(
@@ -106,8 +128,7 @@ const team = defineCollection({
 					role: z.string().min(1),
 					city: z.string().optional(),
 				}),
-			)
-			.min(1),
+			),
 		contacts: z.array(
 			z.object({
 				name: z.string().min(1),
@@ -122,6 +143,9 @@ const team = defineCollection({
 const pastEditions = defineCollection({
 	loader: glob({ base: './src/content/past-editions', pattern: '**/*.yaml' }),
 	schema: z.object({
+		translations: z
+			.object({ bg: z.record(z.string(), z.string()) })
+			.optional(),
 		year: z.number().int(),
 		theme: z.string().min(1),
 		cities: z.array(z.string().min(1)),
@@ -150,4 +174,11 @@ const admins = defineCollection({
 	}),
 });
 
-export const collections = { evergreen, editions, team, pastEditions, settings, admins };
+const locales = defineCollection({
+	loader: glob({ base: './src/content/locales', pattern: '**/*.yaml' }),
+	schema: z.object({
+		messages: z.record(z.string(), z.string()),
+	}),
+});
+
+export const collections = { evergreen, editions, team, pastEditions, settings, admins, locales };

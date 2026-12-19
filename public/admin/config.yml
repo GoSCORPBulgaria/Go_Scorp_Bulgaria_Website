@@ -15,15 +15,21 @@ collections:
     label: Evergreen information
     files:
       - name: site
-        label: Organization and practical information
+        label: Organization and Practical Guide content
         file: src/content/evergreen/site.yaml
         fields:
+          - label: Bulgarian translations
+            name: translations
+            widget: object
+            required: false
+            fields:
+              - { label: Bulgarian text by content key, name: bg, widget: keyvalue, hint: "Keep the key unchanged; translate the value and preserve TODO(confirm) markers." }
           - label: Organization
             name: organization
             widget: object
             fields:
               - { label: Name, name: name, widget: string, hint: "Organization name shown throughout the website." }
-              - { label: Description, name: description, widget: text, hint: "Use TODO(confirm) until the recurring description is approved." }
+              - { label: Description, name: description, widget: text, hint: "Leave unchanged until the recurring description is approved." }
               - { label: Mission, name: mission, widget: text, hint: "The standing mission, not a single-edition theme." }
               - label: Objectives
                 name: objectives
@@ -36,7 +42,7 @@ collections:
             name: eligibility
             widget: object
             fields:
-              - { label: Status, name: status, widget: string, hint: "Use TODO(confirm) if the standing policy is not confirmed." }
+              - { label: Status, name: status, widget: string, hint: "Replace the pending marker when the standing policy is confirmed." }
               - label: Criteria
                 name: criteria
                 widget: list
@@ -54,7 +60,7 @@ collections:
             name: cancellationPolicy
             widget: object
             fields:
-              - { label: Status, name: status, widget: string, hint: "Use TODO(confirm) until the standing refund policy is approved." }
+              - { label: Status, name: status, widget: string, hint: "Replace the pending marker when the standing refund policy is approved." }
               - label: Refund terms
                 name: refundTerms
                 widget: list
@@ -72,25 +78,46 @@ collections:
     slug: "{{year}}"
     summary: "{{year}} — {{title}}"
     fields:
+      - label: Bulgarian translations
+        name: translations
+        widget: object
+        required: false
+        fields:
+          - { label: Bulgarian text by content key, name: bg, widget: keyvalue, hint: "Keep each key unchanged; translate the value and preserve TODO(confirm) markers." }
       - { label: Year, name: year, widget: number, value_type: int, hint: "Four-digit edition year." }
       - { label: Edition title, name: title, widget: string }
-      - { label: Edition number, name: editionNumber, widget: number, value_type: int, min: 1 }
-      - { label: Theme, name: theme, widget: string, hint: "Use TODO(confirm) when the theme is not confirmed." }
-      - { label: Program dates, name: programDates, widget: string, hint: "Do not guess dates; keep TODO(confirm) visible where dates conflict." }
+      - { label: Edition number, name: editionNumber, widget: number, value_type: int, min: 1, required: false }
+      - { label: Theme, name: theme, widget: string, hint: "Replace the pending marker when the edition theme is confirmed." }
+      - { label: Tagline, name: tagline, widget: string, required: false, hint: "Optional edition-specific tagline; do not assume it recurs next year." }
+      - { label: Subtitle, name: subtitle, widget: string, required: false }
+      - { label: Program dates, name: programDates, widget: string, hint: "Do not guess dates; replace the pending marker once dates are confirmed." }
+      - { label: Program duration, name: programDuration, widget: string, hint: "Replace the pending marker when the program duration is verified." }
       - label: Cities
         name: cities
         widget: list
-        min: 1
         fields:
           - { label: City, name: name, widget: string }
           - { label: Dates, name: dates, widget: string }
+          - label: City photo gallery
+            name: gallery
+            widget: list
+            fields:
+              - { label: Photo file path, name: file, widget: string, hint: "Use a file under src/assets/cities; confirm image rights before publishing." }
+              - { label: Alt text, name: alt, widget: string, hint: "Describe the photo for visitors using screen readers." }
+          - { label: Things to do, name: description, widget: text, hint: "Use verified city information from the invitation package or organizing committee." }
+          - label: Draft program highlights
+            name: highlights
+            widget: list
+            field: { label: Highlight, name: highlight, widget: string }
       - label: Logistics
         name: logistics
         widget: object
         fields:
           - { label: Accommodation, name: accommodation, widget: text }
+          - { label: Accommodation details, name: accommodationDetails, widget: text, hint: "Replace the pending marker when names, addresses, and check-in details are confirmed." }
           - { label: Transportation, name: transportation, widget: text }
-      - { label: Agenda, name: agenda, widget: text, hint: "Keep TODO(confirm) if the agenda is not available as text." }
+          - { label: Transportation details, name: transportationDetails, widget: text, hint: "Replace the pending marker when arrival and local transport instructions are confirmed." }
+      - { label: Agenda, name: agenda, widget: text, hint: "Replace the pending marker when the agenda is confirmed." }
       - label: Social program
         name: socialProgram
         widget: list
@@ -99,8 +126,8 @@ collections:
         name: fee
         widget: object
         fields:
-          - { label: Amount, name: amount, widget: number, value_type: float, min: 0 }
-          - { label: Currency (3-letter code), name: currency, widget: string }
+          - { label: Amount, name: amount, widget: number, value_type: float, min: 0, required: false }
+          - { label: Currency (3-letter code), name: currency, widget: string, required: false }
           - label: Included items
             name: includes
             widget: list
@@ -117,7 +144,7 @@ collections:
         name: cancellationSchedule
         widget: object
         fields:
-          - { label: Status, name: status, widget: string, hint: "Use TODO(confirm) until dates and terms are approved." }
+          - { label: Status, name: status, widget: string, hint: "Replace the pending marker once dates and terms are approved." }
           - label: Refund windows
             name: windows
             widget: list
@@ -148,13 +175,18 @@ collections:
     slug: "{{year}}"
     summary: "{{year}} team"
     fields:
+      - label: Bulgarian translations
+        name: translations
+        widget: object
+        required: false
+        fields:
+          - { label: Bulgarian text by content key, name: bg, widget: keyvalue, hint: "Keep each key unchanged; translate the value and preserve TODO(confirm) markers." }
       - { label: Year, name: year, widget: number, value_type: int }
       - label: Team members
         name: members
         widget: list
-        min: 1
         fields:
-          - { label: Name, name: name, widget: string, hint: "Use TODO(confirm) if a name or role is ambiguous." }
+          - { label: Name, name: name, widget: string, hint: "Use an approved name; do not guess if the source is ambiguous." }
           - { label: Role, name: role, widget: string }
           - { label: City, name: city, widget: string, required: false }
       - label: Contacts
@@ -179,6 +211,12 @@ collections:
     slug: "{{year}}"
     summary: "{{year}} — {{theme}}"
     fields:
+      - label: Bulgarian translations
+        name: translations
+        widget: object
+        required: false
+        fields:
+          - { label: Bulgarian text by content key, name: bg, widget: keyvalue, hint: "Keep each key unchanged; translate the value." }
       - { label: Year, name: year, widget: number, value_type: int }
       - { label: Theme, name: theme, widget: string }
       - label: Cities
@@ -195,7 +233,19 @@ collections:
         label: Current edition
         file: src/content/settings/settings.yaml
         fields:
-          - { label: Current edition year, name: currentEdition, widget: string, pattern: ["^\\d{4}$", "Enter a four-digit year, such as 2026."], hint: "Select an edition with matching edition and team files." }
+          - { label: Current edition year, name: currentEdition, widget: string, pattern: ["^\\d{4}$", "Enter a four-digit year, such as 2027."], hint: "Select an edition with matching edition and team files." }
+
+  - name: locales
+    label: Language text
+    files:
+      - name: bg
+        label: Bulgarian interface
+        file: src/content/locales/bg.yaml
+        fields:
+          - label: Bulgarian interface messages
+            name: messages
+            widget: keyvalue
+            hint: "Keep each key unchanged; translate the value. Preserve placeholders such as {year}, {city}, and {fee}."
 
   - name: admins
     label: CMS access list

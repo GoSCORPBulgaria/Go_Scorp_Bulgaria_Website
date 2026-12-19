@@ -1,41 +1,372 @@
 ---
+import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getCurrentEdition } from '../lib/current-edition';
+import { isPendingContent } from '../lib/content-display';
+import plovdivHousePainting from '../assets/cities/plovdiv/plovdiv-01.jpg';
 
 const { edition } = await getCurrentEdition();
+const cities = edition.data.cities
+	.filter((city) => !isPendingContent(city.name))
+	.map((city, index) => ({
+		...city,
+		highlights: city.highlights.filter((highlight) => !isPendingContent(highlight)),
+		dataIndex: index,
+		id: `host-city-${index + 1}`,
+	}));
+const socialProgram = edition.data.socialProgram.filter(
+	(activity) => !isPendingContent(activity),
+);
 ---
 
 <SiteLayout
 	title="Program"
 	description="Explore the current GoSCORP Bulgaria edition, its host cities, and activities."
 >
-	<header class="page-intro">
-		<h1>{edition.data.title} program</h1>
-		<p>{edition.data.theme}</p>
-		<p>{edition.data.programDates}</p>
+	<header class="program-hero" aria-labelledby="program-title">
+		<Image
+			class="program-hero__artwork"
+			src={plovdivHousePainting}
+			alt=""
+			widths={[320, 480, 540]}
+			sizes="100vw"
+			format="webp"
+			loading="eager"
+		/>
+		<div class="program-hero__tint" aria-hidden="true"></div>
+		<div class="program-hero__content">
+			<p class="program-hero__eyebrow">{edition.data.title}</p>
+			<h1 id="program-title" data-i18n="program.title" data-i18n-en="Program">Program</h1>
+			{!isPendingContent(edition.data.theme) && (
+				<p
+					class="program-hero__theme"
+					data-i18n="edition.theme"
+					data-i18n-en={edition.data.theme}
+				>{edition.data.theme}</p>
+			)}
+			{!isPendingContent(edition.data.programDates) && (
+				<p
+					class="program-hero__dates"
+					data-i18n="edition.programDates"
+					data-i18n-en={edition.data.programDates}
+				>{edition.data.programDates}</p>
+			)}
+		</div>
 	</header>
 
 	<section aria-labelledby="host-cities">
-		<h2 id="host-cities">Host cities</h2>
-		<div class="card-grid">
-			{edition.data.cities.map((city) => (
-				<article class="card">
-					<h3>{city.name}</h3>
-					<p>{city.dates}</p>
-				</article>
-			))}
-		</div>
+		<h2 id="host-cities" data-i18n="program.hostCities" data-i18n-en="Host cities">Host cities</h2>
+		{
+			cities.length > 0 ? (
+				<>
+					<nav
+						class="city-tabs"
+						aria-label="Jump to a host city"
+						data-i18n-aria-label="program.jumpCity"
+						data-i18n-aria-label-en="Jump to a host city"
+					>
+						{cities.map((city) => (
+							<a href={`#${city.id}`}>
+								<span data-i18n={`edition.city.${city.dataIndex}.name`} data-i18n-en={city.name}>{city.name}</span>
+							</a>
+						))}
+					</nav>
+					<div class="card-grid">
+						{cities.map((city) => (
+							<details class="card city-card" id={city.id}>
+								<summary class="city-card__summary">
+									<span>
+										<span
+											class="city-card__name"
+											data-i18n={`edition.city.${city.dataIndex}.name`}
+											data-i18n-en={city.name}
+										>{city.name}</span>
+										{!isPendingContent(city.dates) && (
+											<span
+												class="city-card__dates"
+												data-i18n={`edition.city.${city.dataIndex}.dates`}
+												data-i18n-en={city.dates}
+											>{city.dates}</span>
+										)}
+									</span>
+									<span class="city-card__chevron" aria-hidden="true"></span>
+								</summary>
+								<div class="city-card__content">
+									{!isPendingContent(city.description) && (
+										<p
+											data-i18n={`edition.city.${city.dataIndex}.description`}
+											data-i18n-en={city.description}
+										>{city.description}</p>
+									)}
+									{city.highlights.length > 0 && (
+										<>
+											<h3 data-i18n="program.highlights" data-i18n-en="Program highlights">Program highlights</h3>
+											<ul>
+												{city.highlights.map((highlight, index) => (
+													<li
+														data-i18n={`edition.city.${city.dataIndex}.highlights.${index}`}
+														data-i18n-en={highlight}
+													>{highlight}</li>
+												))}
+											</ul>
+										</>
+									)}
+								</div>
+							</details>
+						))}
+					</div>
+				</>
+			) : (
+				<p
+					data-i18n="program.cityPending"
+					data-i18n-en={`Host cities for the ${edition.data.year} edition will be announced soon.`}
+					data-year={edition.data.year}
+				>Host cities for the {edition.data.year} edition will be announced soon.</p>
+			)
+		}
 	</section>
 
 	<section aria-labelledby="agenda">
-		<h2 id="agenda">Agenda</h2>
-		<p class="notice">{edition.data.agenda}</p>
+		<h2 id="agenda" data-i18n="program.agenda" data-i18n-en="Agenda">Agenda</h2>
+		<p
+			class="notice"
+			data-i18n={isPendingContent(edition.data.agenda) ? 'program.agendaPending' : 'edition.agenda'}
+			data-i18n-en={isPendingContent(edition.data.agenda)
+				? `Agenda details for the ${edition.data.year} edition will be announced soon.`
+				: edition.data.agenda}
+			data-year={edition.data.year}
+		>
+			{isPendingContent(edition.data.agenda)
+				? `Agenda details for the ${edition.data.year} edition will be announced soon.`
+				: edition.data.agenda}
+		</p>
 	</section>
 
 	<section aria-labelledby="social-program">
-		<h2 id="social-program">Social program</h2>
-		<ul>
-			{edition.data.socialProgram.map((activity) => <li>{activity}</li>)}
-		</ul>
+		<h2 id="social-program" data-i18n="program.social" data-i18n-en="Social program">Social program</h2>
+		{
+			socialProgram.length > 0 ? (
+				<ul>
+					{socialProgram.map((activity, index) => (
+						<li data-i18n={`edition.socialProgram.${index}`} data-i18n-en={activity}>{activity}</li>
+					))}
+				</ul>
+			) : (
+				<p
+					data-i18n="program.socialPending"
+					data-i18n-en={`Social program details for the ${edition.data.year} edition will be announced soon.`}
+					data-year={edition.data.year}
+				>Social program details for the {edition.data.year} edition will be announced soon.</p>
+			)
+		}
 	</section>
 </SiteLayout>
+
+<style>
+	.city-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-block: 1rem;
+	}
+
+	.city-tabs a {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		padding: 0.5rem 1rem;
+		border: 1px solid var(--color-deep-sage);
+		border-radius: 999px;
+		background: var(--color-cream);
+		color: var(--color-forest);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.city-tabs a:hover {
+		background: var(--color-sky-mist);
+	}
+
+	.city-card {
+		scroll-margin-top: 1rem;
+		overflow: hidden;
+		padding: 0;
+		border-color: var(--color-deep-sage);
+		border-radius: 1rem;
+		background: var(--color-forest);
+		color: var(--color-cream);
+		box-shadow: 0 0.5rem 1.5rem rgb(15 35 28 / 7%);
+	}
+
+	.card-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.city-card__summary {
+		display: grid;
+		min-height: 5rem;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 1rem;
+		align-items: center;
+		padding: 1rem;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.city-card__summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.city-card__summary:focus-visible {
+		outline: 3px solid var(--color-gold);
+		outline-offset: -3px;
+	}
+
+	.city-card__name {
+		display: block;
+		color: var(--color-cream);
+		font-size: 1.25rem;
+		font-weight: 700;
+	}
+
+	.city-card__dates {
+		display: block;
+		margin-top: 0.35rem;
+		color: var(--color-gold);
+		font-weight: 600;
+	}
+
+	.city-card__chevron {
+		width: 0.7rem;
+		height: 0.7rem;
+		margin: 0 0.25rem 0.35rem;
+		transform: rotate(45deg);
+		border-right: 2px solid var(--color-cream);
+		border-bottom: 2px solid var(--color-cream);
+		transition: transform 180ms ease;
+	}
+
+	.city-card[open] .city-card__chevron {
+		margin-bottom: 0;
+		transform: rotate(225deg);
+	}
+
+	.city-card__content {
+		padding: 0 1rem 1rem;
+	}
+
+	.city-card__content p {
+		margin-top: 0;
+	}
+
+	.city-card__content h3 {
+		margin-bottom: 0.5rem;
+		color: var(--color-gold);
+	}
+
+	.city-card__content li::marker {
+		color: var(--color-gold);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.city-card__chevron {
+			transition: none;
+		}
+	}
+
+	.city-card__content ul {
+		margin-bottom: 0;
+	}
+
+	.city-card__content li + li {
+		margin-top: 0.4rem;
+	}
+
+	.city-card__dates {
+		margin-bottom: 0;
+	}
+
+	.program-hero {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		width: 100vw;
+		margin: -2rem calc(50% - 50vw) 2rem;
+		padding: clamp(3rem, 8vw, 5.5rem) max(1rem, calc((100vw - 70rem) / 2));
+		overflow: hidden;
+		background-color: var(--color-forest);
+		color: var(--color-cream);
+		text-align: center;
+	}
+
+	.program-hero__artwork,
+	.program-hero__tint {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.program-hero__artwork {
+		object-fit: cover;
+		object-position: center 56%;
+	}
+
+	.program-hero__tint {
+		background: linear-gradient(110deg, rgb(24 54 44 / 64%), rgb(24 54 44 / 50%));
+	}
+
+	.program-hero__content {
+		width: min(100%, 70rem);
+		margin-inline: auto;
+	}
+
+	.program-hero__eyebrow {
+		margin: 0 0 0.5rem;
+		color: var(--color-gold);
+		font-size: 0.9rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.program-hero h1 {
+		max-width: none;
+		margin: 0;
+		color: var(--color-cream);
+		font-size: clamp(2.3rem, 8vw, 4.8rem);
+		letter-spacing: 0.025em;
+		text-transform: uppercase;
+	}
+
+	.program-hero__theme {
+		margin: 0.75rem 0 0;
+		font-size: clamp(1rem, 2vw, 1.25rem);
+	}
+
+	.program-hero__dates {
+		margin: 0.5rem 0 0;
+		font-size: 0.9rem;
+	}
+</style>
+
+<script>
+	function openCityFromHash() {
+		const id = decodeURIComponent(window.location.hash.slice(1));
+		const city = document.getElementById(id);
+		if (city instanceof HTMLDetailsElement) city.open = true;
+	}
+
+	document.addEventListener('click', (event) => {
+		if (!(event.target instanceof Element)) return;
+		const link = event.target.closest<HTMLAnchorElement>('.city-tabs a');
+		if (!link) return;
+		const city = document.querySelector<HTMLDetailsElement>(link.hash);
+		if (city) city.open = true;
+	});
+
+	window.addEventListener('hashchange', openCityFromHash);
+	document.addEventListener('astro:page-load', openCityFromHash);
+	openCityFromHash();
+</script>

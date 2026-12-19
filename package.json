@@ -13,6 +13,8 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/montserrat": "^5.3.0",
+    "@fontsource/marck-script": "^5.3.0",
     "astro": "^7.4.14"
   },
   "devDependencies": {
