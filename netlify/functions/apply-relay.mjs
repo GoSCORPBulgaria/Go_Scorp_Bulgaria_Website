@@ -4,13 +4,13 @@ const MAX_BODY_BYTES = 1_000_000;
 
 export default async function applyRelay(request) {
 	if (request.method !== 'POST') {
-		return jsonResponse({ ok: false, error: 'method_not_allowed' }, 405, { Allow: 'POST' });
+		return failureResponse('method_not_allowed', 405, {}, { Allow: 'POST' });
 	}
 
 	const expectedSecret = process.env.APPS_SCRIPT_SECRET;
 	const suppliedSecret = new URL(request.url).searchParams.get('secret');
 	if (!expectedSecret || !suppliedSecret || !secretsMatch(expectedSecret, suppliedSecret)) {
-		return jsonResponse({ ok: false, error: 'unauthorized' }, 401);
+		return failureResponse('unauthorized', 401);
 	}
 
 	const rawAppsScriptUrl = process.env.APPS_SCRIPT_URL;
@@ -18,7 +18,7 @@ export default async function applyRelay(request) {
 	try {
 		appsScriptUrl = new URL(rawAppsScriptUrl);
 	} catch {
-		return jsonResponse({ ok: false, error: 'relay_not_configured' }, 500);
+		return failureResponse('relay_not_configured', 500);
 	}
 
 	if (
@@ -28,24 +28,24 @@ export default async function applyRelay(request) {
 		appsScriptUrl.search ||
 		appsScriptUrl.hash
 	) {
-		return jsonResponse({ ok: false, error: 'relay_not_configured' }, 500);
+		return failureResponse('relay_not_configured', 500);
 	}
 
 	const declaredLength = Number(request.headers.get('content-length'));
 	if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
-		return jsonResponse({ ok: false, error: 'payload_too_large' }, 413);
+		return failureResponse('payload_too_large', 413);
 	}
 
 	const body = await request.text();
 	if (Buffer.byteLength(body, 'utf8') > MAX_BODY_BYTES) {
-		return jsonResponse({ ok: false, error: 'payload_too_large' }, 413);
+		return failureResponse('payload_too_large', 413);
 	}
 
 	let payload;
 	try {
 		payload = JSON.parse(body);
 	} catch {
-		return jsonResponse({ ok: false, error: 'invalid_json' }, 400);
+		return failureResponse('invalid_json', 400);
 	}
 
 	if (
@@ -56,11 +56,11 @@ export default async function applyRelay(request) {
 		typeof payload.data !== 'object' ||
 		Array.isArray(payload.data)
 	) {
-		return jsonResponse({ ok: false, error: 'missing_submission_data' }, 400);
+		return failureResponse('missing_submission_data', 400);
 	}
 
 	if (!getSubmissionId(payload)) {
-		return jsonResponse({ ok: false, error: 'missing_submission_id' }, 400);
+		return failureResponse('missing_submission_id', 400);
 	}
 
 	if (payload.data['bot-field']) {
@@ -79,24 +79,42 @@ export default async function applyRelay(request) {
 			signal: AbortSignal.timeout(20_000),
 		});
 	} catch {
-		return jsonResponse({ ok: false, error: 'relay_unavailable' }, 502);
+		return failureResponse('relay_unavailable', 502, { stage: 'upstream_fetch' });
 	}
 
 	let upstreamResult;
 	try {
 		upstreamResult = await upstreamResponse.json();
 	} catch {
-		return jsonResponse({ ok: false, error: 'invalid_relay_response' }, 502);
+		return failureResponse('invalid_relay_response', 502, {
+			stage: 'upstream_response_parse',
+			upstreamStatus: upstreamResponse.status,
+			upstreamRedirected: upstreamResponse.redirected,
+		});
 	}
 
 	if (!upstreamResponse.ok || upstreamResult?.ok !== true) {
-		return jsonResponse({ ok: false, error: 'relay_rejected_submission' }, 502);
+		return failureResponse('relay_rejected_submission', 502, {
+			stage: 'upstream_response_rejected',
+			upstreamStatus: upstreamResponse.status,
+			upstreamRedirected: upstreamResponse.redirected,
+		});
 	}
 
 	return jsonResponse({
 		ok: true,
 		duplicate: upstreamResult.duplicate === true,
 	});
+}
+
+function failureResponse(error, status, diagnostic = {}, extraHeaders = {}) {
+	console.error(JSON.stringify({
+		event: 'apply-relay-failure',
+		error,
+		status,
+		...diagnostic,
+	}));
+	return jsonResponse({ ok: false, error }, status, extraHeaders);
 }
 
 function getSubmissionId(payload) {
